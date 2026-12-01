@@ -23,5 +23,7 @@ public class IcbmWarhead {
     public IcbmWarhead(String name, BulletType bullet, ItemStack[] requirements){
         this.bullet = bullet;
         this.requirements = requirements;
+        this.name = name;
+        WarheadHandler.register(name, this);
     }
 }
