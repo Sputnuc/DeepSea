@@ -10,6 +10,7 @@ import mindustry.content.Fx;
 import mindustry.entities.Effect;
 import mindustry.entities.Mover;
 import mindustry.entities.bullet.BulletType;
+import mindustry.gen.Sounds;
 import mindustry.world.blocks.defense.turrets.Turret;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;

@@ -54,7 +54,7 @@ abstract class BallisticMovementComp implements Unitc, Timerc, TimedKillc {
 
     public void updateTarget(Posc t){
         target = t;
-        updateTarget();
+        if(target != null) updateTarget();
     }
 
     public float altitude(){

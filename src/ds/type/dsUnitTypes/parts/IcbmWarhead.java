@@ -7,12 +7,13 @@ import mindustry.gen.Unit;
 import mindustry.type.ItemStack;
 
 public class IcbmWarhead {
-
+    public short id;
     public DetonateType detonateType = new KineticDetonateType();
 
     public String name;
     public BulletType bullet;
     public ItemStack[] requirements;
+    public boolean stategic = false;
 
     public void detonate(Unit unit){
         bullet.create(unit, unit.team(), unit.x(), unit.y(), unit.rotation());

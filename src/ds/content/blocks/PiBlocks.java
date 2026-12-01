@@ -10,6 +10,7 @@ import ds.content.DSStatusEffects;
 import ds.content.items.PiItems;
 import ds.content.units.DSUnits;
 import ds.type.dsUnitTypes.TorpedoUnitType;
+import ds.type.entities.bullets.EmptyBulletType;
 import ds.type.entities.parts.KeyFramePart;
 import ds.world.blocks.crafting.*;
 import ds.world.blocks.distribution.*;
@@ -400,13 +401,11 @@ public class PiBlocks {
                 );
             }};
             ammo(
-                    steel, new BulletType(){{
+                    steel, new EmptyBulletType(){{
                         keepVelocity = false;
                         instantDisappear = true;
                         ammoMultiplier = 2;
                         speed = 0.01f;
-                        spawnUnit = DSUnits.icbm;
-                        /*
                         new TorpedoUnitType("hydroid-torpedo"){{
                             speed = 5;
                             rotateSpeed = 0.75f;
@@ -434,14 +433,15 @@ public class PiBlocks {
                                 }};
                             }});
                         }};
-                         */
                     }},
-                    aluminium, new BulletType(){{
+                    aluminium, new EmptyBulletType(){{
                         keepVelocity = false;
                         instantDisappear = true;
                         ammoMultiplier = 1;
                         speed = 0.01f;
                         reloadMultiplier = 1.25f;
+                        spawnUnit = DSUnits.icbm;
+                        /*
                         spawnUnit = new TorpedoUnitType("hydroid-torpedo-aluminium"){{
                             speed = 8;
                             rotateSpeed = 1.35f;
@@ -470,6 +470,7 @@ public class PiBlocks {
                                 }};
                             }});
                         }};
+                        */
                     }}
             );
         }};

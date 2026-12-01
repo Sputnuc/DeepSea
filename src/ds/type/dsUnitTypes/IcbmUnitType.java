@@ -14,10 +14,7 @@ import mindustry.ai.types.CommandAI;
 import mindustry.entities.Effect;
 import mindustry.entities.bullet.ExplosionBulletType;
 import mindustry.game.Team;
-import mindustry.gen.Sounds;
-import mindustry.gen.TimedKillc;
-import mindustry.gen.UnderwaterMovec;
-import mindustry.gen.Unit;
+import mindustry.gen.*;
 import mindustry.graphics.Pal;
 import mindustry.type.ItemStack;
 import mindustry.world.blocks.environment.Floor;
@@ -101,6 +98,30 @@ public class IcbmUnitType extends DSUnitType {
     public Unit launch(Team team, float x, float y, float rotation, float targetX, float targetY, IcbmWarhead warHead){
         Unit u = spawn(team, x, y, rotation);
         if(u instanceof BallisticMovementc b){
+            b.targetX(targetX);
+            b.targetY(targetY);
+        }
+        if(u instanceof KineticImpactc c && warHead != null){
+            c.setWarHead(warHead);
+        }
+        return u;
+    }
+
+    public Unit launch(Team team, float x, float y, float rotation, Posc target, IcbmWarhead warHead){
+        Unit u = spawn(team, x, y, rotation);
+        if(u instanceof BallisticMovementc b){
+            b.updateTarget(target);
+        }
+        if(u instanceof KineticImpactc c && warHead != null){
+            c.setWarHead(warHead);
+        }
+        return u;
+    }
+
+    public Unit launch(Team team, float x, float y, float rotation, float targetX, float targetY, Posc target, IcbmWarhead warHead){
+        Unit u = spawn(team, x, y, rotation);
+        if(u instanceof BallisticMovementc b){
+            b.updateTarget(target);
             b.targetX(targetX);
             b.targetY(targetY);
         }
@@ -202,7 +223,7 @@ public class IcbmUnitType extends DSUnitType {
         Draw.rect(softShadowRegion, x, y, size * rad * Draw.xscl, size * rad * Draw.yscl, rotation - 90);
         Draw.color();
     }
-    
+
     private float shadowBend(BallisticMovementc c, IcbmUnitType t){
         float vNorm = c.altVel() / Math.max(t.raiseSpeed, 0.01f);
         return (vNorm > 0f
