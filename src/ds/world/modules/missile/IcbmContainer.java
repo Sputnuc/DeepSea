@@ -25,9 +25,19 @@ public class IcbmContainer {
         this.icbmBody = icbmBody;
     }
 
+    public IcbmContainer(IcbmUnitType icbmBody, WarheadStorage warhead, int amount){
+        this(icbmBody, warhead);
+        this.amount = amount;
+    }
+
     public IcbmContainer(IcbmUnitType icbmBody, IcbmWarhead warhead){
         this.icbmBody = icbmBody;
         this.warhead = warhead;
+    }
+
+    public IcbmContainer(IcbmUnitType icbmBody, IcbmWarhead warhead, int amount){
+        this(icbmBody, warhead);
+        this.amount = amount;
     }
 
     public boolean strategic(){
@@ -50,6 +60,22 @@ public class IcbmContainer {
         if (icbmBody != null) icbmBody.launch(team, x, y, rotation, target.getX(), target.getY(), target, warhead);
     }
 
+    public boolean sameAs(IcbmContainer missile){
+        return missile.icbmBody == this.icbmBody && missile.warhead == this.warhead;
+    }
+
+    public void putSame(IcbmContainer missile){
+        amount += missile.amount;
+    }
+
+    public IcbmContainer takeMissiles(int amount) {
+        int taken = Math.min(amount, this.amount);
+        this.amount -= taken;
+        return new IcbmContainer(icbmBody, warhead, taken);
+    }
+
+    //Region TypeIO
+
     public void write(Writes write) {
         write.s(icbmBody.id);
         write.str(warhead.name);
@@ -68,11 +94,19 @@ public class IcbmContainer {
         return null;
     }
 
-    public boolean sameAs(IcbmContainer missile){
-        return missile.icbmBody == this.icbmBody && missile.warhead == this.warhead;
+    public void writeNet(Writes write) {
+        write.s(icbmBody.id);
+        write.s(warhead.id);
+        write.i(amount);
     }
 
-    public void putSame(IcbmContainer missile){
-        if(sameAs(missile)) amount += missile.amount;
+    public static IcbmContainer readNet(Reads read) {
+        UnitType unit = Vars.content.unit(read.s());
+        IcbmWarhead warhead = WarheadHandler.get(read.s());
+        int amount = read.i();
+        if (unit instanceof IcbmUnitType icbmUnit && warhead != null && amount > 0) {
+            return new IcbmContainer(icbmUnit, warhead, amount);
+        }
+        return null;
     }
 }
