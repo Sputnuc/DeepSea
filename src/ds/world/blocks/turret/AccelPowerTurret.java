@@ -50,6 +50,7 @@ public class AccelPowerTurret extends DSPowerTurret {
         protected float coolantSpeedMultiplier;
         protected  boolean overheated = false;
         protected float cdInt = cooldownInterval;
+
         @Override
         public void updateTile() {
             //cooldown progress

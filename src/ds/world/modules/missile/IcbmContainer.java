@@ -1,5 +1,7 @@
 package ds.world.modules.missile;
 
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.TextureRegion;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import ds.type.WarheadStorage;
@@ -15,6 +17,11 @@ public class IcbmContainer {
     public IcbmUnitType icbmBody;
     public IcbmWarhead warhead;
     public int amount = 1;
+
+    public void draw(float x, float y, float r, float w, float h){
+        TextureRegion reg = icbmBody.verticalRegion;
+        Draw.rect(reg, x, y, w, h, r);
+    }
 
     public void setWarhead(WarheadStorage st){
         warhead = st.getWarhead();

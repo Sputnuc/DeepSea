@@ -3,6 +3,8 @@ package ds.world.blocks.missile;
 import arc.struct.Seq;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
+import ds.type.dsUnitTypes.IcbmUnitType;
+import ds.type.dsUnitTypes.parts.IcbmWarhead;
 import ds.world.modules.missile.IcbmContainer;
 import ds.world.modules.missile.MissileProducer;
 import mindustry.gen.Building;
@@ -17,6 +19,8 @@ public class MissileCrafter extends Block {
     }
 
     public class MissileCrafterBuild extends Building implements MissileProducer{
+        public IcbmWarhead loadedWarhead;
+        public IcbmUnitType loadedIcbmBody;
         public Seq<IcbmContainer> missiles = new Seq<>();
         public int missilesAmount = 0;
 
@@ -31,9 +35,6 @@ public class MissileCrafter extends Block {
             return missiles.first();
         }
 
-        public void moveMissile() {
-
-        }
 
         @Override
         public IcbmContainer getCurrentMissile() {

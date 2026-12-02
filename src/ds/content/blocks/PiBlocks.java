@@ -2,13 +2,17 @@ package ds.content.blocks;
 
 
 import arc.graphics.Color;
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.Fill;
 import arc.math.Interp;
 import arc.struct.Seq;
+import arc.util.Tmp;
 import ds.content.DSFx;
 import ds.content.DSSounds;
 import ds.content.DSStatusEffects;
 import ds.content.items.PiItems;
 import ds.content.units.DSUnits;
+import ds.type.Casing;
 import ds.type.dsUnitTypes.TorpedoUnitType;
 import ds.type.entities.bullets.EmptyBulletType;
 import ds.type.entities.parts.KeyFramePart;
@@ -208,7 +212,31 @@ public class PiBlocks {
             }};
             ejectX = 0;
             ejectY = -8.5f;
-            ejectEffect = new MultiEffect(Fx.casing2,
+            ejectRotation = -95;
+            casingForce = 1.75f;
+            casing = new Casing(60, c ->{
+                Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray).a(0) , c.fin(Interp.pow5In));
+                Fill.rect(c.x, c.y, 1.5f + 1.5f * c.fout(Interp.pow2Out), 3 + 1 * c.fout(Interp.pow2Out) , c.rotation);
+            }){{
+                drag = 0.135f;
+                angularVelocity = -5;
+                rotationRnd = 3;
+                scalingFromLife = true;
+                effectInterp = Interp.linear;
+                scalingFactor = 5;
+                updateEffectInterval = 2;
+                updateEffectChance = 0.85f;
+                updateEffect = new ParticleEffect(){{
+                    particles = 2;
+                    sizeFrom = 0;
+                    sizeTo = 2;
+                    length = 8;
+                    lifetime = 15;
+                    colorTo = Color.valueOf("ffffff").a(0);
+                    lightRadius = lightOpacity = 0 ;
+                }};
+            }};
+            /* ejectEffect = new MultiEffect(Fx.casing2,
                     new ParticleEffect(){{
                         baseRotation = -103;
                         length = 15;
@@ -220,13 +248,14 @@ public class PiBlocks {
                         cone = 15;
                     }}
             );
+             */
             inaccuracy = 1;
             shootCone = 10;
             velocityRnd = 0.1f;
             shootSound = Sounds.shootDiffuse;
             consumePower(30/60f);
             range = 17 * tilesize;
-            reload = 50;
+            reload = 40;
             shake = 2.75f;
             targetAir = false;
             shootEffect = Fx.shootBig;

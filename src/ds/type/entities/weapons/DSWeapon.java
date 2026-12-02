@@ -8,7 +8,6 @@ import arc.struct.ObjectMap;
 import arc.util.Strings;
 import arc.util.Time;
 import arc.util.Tmp;
-import ds.type.entities.Casing;
 import ds.world.meta.DSStatValues;
 import mindustry.Vars;
 import mindustry.audio.SoundLoop;
@@ -29,7 +28,6 @@ import static mindustry.Vars.headless;
 public class DSWeapon extends Weapon {
 
     public float ejectX = 0, ejectY = 0, ejectRotation = 90, ejectForce = 9;
-    public Casing casing;
     public Effect ejectEffect = Fx.none;
     
     public boolean targetUnitPointPosition = false;

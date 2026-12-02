@@ -1,7 +1,9 @@
 package ds.type.dsUnitTypes;
 
+import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.TextureRegion;
 import arc.math.Angles;
 import arc.math.Mathf;
 import arc.util.Tmp;
@@ -23,6 +25,8 @@ import static mindustry.Vars.world;
 
 //For ICBT (like ICBM, but torpedoes)
 public class IcbmUnitType extends DSUnitType {
+    public TextureRegion verticalRegion;
+    public String vertRegSuffix = "-vert";
     public IcbmWarhead defaultWarhead = new IcbmWarhead(
             "standart-warhead",
             new ExplosionBulletType(){{
@@ -71,6 +75,12 @@ public class IcbmUnitType extends DSUnitType {
         deathSound = wreckSound = Sounds.none;
         omniMovement = false;
         controller = u -> new AltitudeMissileAi();
+    }
+
+    @Override
+    public void load(){
+        super.load();
+        verticalRegion = Core.atlas.find(name + vertRegSuffix);
     }
 
     @Override
