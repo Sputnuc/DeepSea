@@ -214,41 +214,7 @@ public class PiBlocks {
             ejectY = -8.5f;
             ejectRotation = -95;
             casingForce = 1.75f;
-            casing = new Casing(60, c ->{
-                Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray).a(0) , c.fin(Interp.pow5In));
-                Fill.rect(c.x, c.y, 1.5f + 1.5f * c.fout(Interp.pow2Out), 3 + 1 * c.fout(Interp.pow2Out) , c.rotation);
-            }){{
-                drag = 0.135f;
-                angularVelocity = -5;
-                rotationRnd = 3;
-                scalingFromLife = true;
-                effectInterp = Interp.linear;
-                scalingFactor = 5;
-                updateEffectInterval = 2;
-                updateEffectChance = 0.85f;
-                updateEffect = new ParticleEffect(){{
-                    particles = 2;
-                    sizeFrom = 0;
-                    sizeTo = 2;
-                    length = 8;
-                    lifetime = 15;
-                    colorTo = Color.valueOf("ffffff").a(0);
-                    lightRadius = lightOpacity = 0 ;
-                }};
-            }};
-            /* ejectEffect = new MultiEffect(Fx.casing2,
-                    new ParticleEffect(){{
-                        baseRotation = -103;
-                        length = 15;
-                        sizeFrom = 1f;
-                        sizeTo = 0;
-                        colorFrom = Color.white;
-                        colorTo = Color.valueOf("ffffff").a(0);
-                        lifetime = 19;
-                        cone = 15;
-                    }}
-            );
-             */
+            casing = DSFx.baseSmallCasing;
             inaccuracy = 1;
             shootCone = 10;
             velocityRnd = 0.1f;
@@ -293,21 +259,21 @@ public class PiBlocks {
                     under = true;
                 }});
             }};
-            ejectEffect = new MultiEffect(Fx.casing3,
-                    new ParticleEffect(){{
-                        baseRotation = -100;
-                        length = 19;
-                        sizeFrom = 1.25f;
-                        sizeTo = 0;
-                        colorFrom = Color.white;
-                        colorTo = Color.valueOf("ffffff").a(0);
-                        lifetime = 21;
-                        cone = 20;
-                    }}
-            );
+            casing = DSFx.casingEffect(60, 0.125f, 4, 3, 3.25f, 5.3f, 0.1f, new ParticleEffect(){{
+                particles = 2;
+                sizeFrom = 0;
+                sizeTo = 0.7f;
+                length = 4;
+                lifetime = 30;
+                colorInterp = Interp.pow5In;
+                colorFrom = Color.valueOf("ffffff").a(0.75f);
+                colorTo = Color.valueOf("ffffff").a(0);
+                lightRadius = lightOpacity = 0 ;
+            }}, 2, 0.75f, 6);
             ejectX = 0;
             ejectY = -4.5f;
-            ejectRotation = 0;
+            casingForce = 3;
+            ejectRotation = -90;
             shootSound = DSSounds.shootMortar;
             shake = 7;
             reload = 120;
@@ -359,12 +325,13 @@ public class PiBlocks {
                 barrels = 2;
                 spread = 10;
             }};
-
+            casingForce = 3;
             ejectPositions = new float[]{
-                    -7.5f, -7, 160,
-                    7.5f, -7, 20
+                    -7.5f, -7, 115,
+                    7.5f, -7, -115
             };
 
+            /*
             ejectEffect = new MultiEffect(Fx.casing3,
                     new ParticleEffect(){{
                         baseRotation = -103;
@@ -377,6 +344,8 @@ public class PiBlocks {
                         cone = 15;
                     }}
             );
+             */
+            casing = DSFx.baseSmallCasing;
             velocityRnd = 0.19f;
             ammo(aaApAmmo, aaUfAmmo, aaSdAmmo);
         }};

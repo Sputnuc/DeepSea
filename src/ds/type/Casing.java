@@ -52,6 +52,16 @@ public class Casing {
         all.add(this);
     }
 
+    public void create(float x, float y, float rotation, float angularVelocity, float force, Object data){
+        if(!shouldCreate())return;
+        if(!initialized){
+            initialized = true;
+            init();
+        }
+        Log.info("Casing entity -> Created");
+        add(x, y, rotation, angularVelocity, force, data);
+    }
+
     public void create(float x, float y, float rotation, float force, Object data){
         if(!shouldCreate())return;
         if(!initialized){
@@ -67,6 +77,21 @@ public class Casing {
     }
 
     protected void add(float x, float y, float rotation, float force, Object data){
+        var entity = CasingState.create();
+        entity.casing = this;
+        entity.rotation = rotation;
+        entity.data = data;
+        entity.lifetime = lifetime;
+        entity.set(x, y);
+        entity.hitSize = hitSize;
+        entity.drag = drag;
+        Log.info("Casing entity -> added " + "(" + entity.x() + "," + entity.y() + ")");
+        entity.add();
+        entity.rotVel = angularVelocity + Mathf.randomSeedRange(entity.id, rotationRnd);
+        entity.impulse(Mathf.cosDeg(rotation) * force, Mathf.sinDeg(rotation) * force);
+    }
+
+    protected void add(float x, float y, float rotation, float angularVelocity, float force, Object data){
         var entity = CasingState.create();
         entity.casing = this;
         entity.rotation = rotation;

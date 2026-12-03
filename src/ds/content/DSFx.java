@@ -11,11 +11,13 @@ import arc.math.Rand;
 import arc.math.geom.Vec2;
 import arc.struct.Seq;
 import arc.util.Tmp;
+import ds.type.Casing;
 import ds.world.graphics.DSPal;
 import mindustry.entities.Effect;
 import mindustry.entities.effect.ParticleEffect;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
+import mindustry.graphics.Pal;
 
 import static arc.graphics.g2d.Draw.*;
 import static arc.graphics.g2d.Lines.*;
@@ -331,6 +333,32 @@ public class DSFx {
         Lines.circle(e.x, e.y, e.fin(Interp.pow2Out) * 29f + 1);
     });
 
+    public static Casing
+        baseSmallCasing = new Casing(45, c ->{
+        Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray) , c.fin(Interp.pow2In));
+        Draw.alpha(0.25f + c.fout(Interp.pow5Out) * 0.75f);
+        Fill.rect(c.x, c.y, 1.5f + c.fout(Interp.pow2In), 3 + 1 * c.fout(Interp.pow2In) , c.rotation);
+    }){{
+        drag = 0.135f;
+        angularVelocity = -5;
+        rotationRnd = 6;
+        scalingFromLife = true;
+        effectInterp = Interp.linear;
+        scalingFactor = 5;
+        updateEffectInterval = 2;
+        updateEffectChance = 0.85f;
+        updateEffect = new ParticleEffect(){{
+            particles = 2;
+            sizeFrom = 0;
+            sizeTo = 0.7f;
+            length = 4;
+            lifetime = 30;
+            colorInterp = Interp.pow5In;
+            colorFrom = Color.valueOf("ffffff").a(0.75f);
+            colorTo = Color.valueOf("ffffff").a(0);
+        }};
+    }};
+
 
     public static void drawElipse(float x, float y, float rotation, float size, float moveLen, float w, float h, float stroke){
         Lines.stroke(stroke);
@@ -358,6 +386,37 @@ public class DSFx {
             float size = elipseSizeFrom + (elipseSizeTo - elipseSizeFrom) * e.fin(interp);
             Lines.ellipse(e.x + eX, e.y + eY, size, elipseWidth, elipseHeight, e.rotation + rotationOffset);
         });
+    }
+
+    public static Casing casingEffect(float lifetime, float casingDrag, float angVelocity, float angularVelocityRnd, float width, float height, float sizeChangeFraction, Effect updateEff, float updateEffectInterv, float updateEffectCh, float effectScaling){
+        return new Casing(lifetime, c ->{
+            float stat = 1 - sizeChangeFraction;
+            Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray) , c.fin(Interp.pow2In));
+            Draw.alpha(0.25f + c.fout(Interp.pow5Out) * 0.75f);
+            Fill.rect(c.x, c.y, width * stat + width * sizeChangeFraction * c.fout(Interp.pow2In), height * stat + height * sizeChangeFraction * c.fout(Interp.pow2In), c.rotation);
+        }){{
+            drag = casingDrag;
+            angularVelocity = -angVelocity;
+            rotationRnd = angularVelocityRnd;
+            scalingFromLife = true;
+            effectInterp = Interp.linear;
+            scalingFactor = effectScaling;
+            updateEffectInterval = updateEffectInterv;
+            updateEffectChance = updateEffectCh;
+            updateEffect = updateEff;
+        }};
+    }
+
+    public static Casing casingEffect(float lifetime, float angVelocity, float angularVelocityRnd, float width, float height, Effect updateEff, float updateEffectInterv, float updateEffectCh){
+        return casingEffect(lifetime, 0.135f, angVelocity, angularVelocityRnd, width, height, 0.25f, updateEff, updateEffectInterv, updateEffectCh, 5);
+    }
+
+    public static Casing casingEffect(float lifetime, float angVelocity, float width, float height, Effect updateEff, float updateEffectInterv){
+        return casingEffect(lifetime, 0.135f, angVelocity, 0, width, height, 0.25f, updateEff, updateEffectInterv, 1, 5);
+    }
+
+    public static Casing casingEffect(float lifetime, float angVelocity, float width, float height, Effect updateEff){
+        return casingEffect(lifetime, 0.135f, angVelocity, 0, width, height, 0.25f, updateEff, 1, 1, 5);
     }
 
     public static Effect smoothColorCircle(Color out, float rad, float lifetime, Interp interpolation) {
