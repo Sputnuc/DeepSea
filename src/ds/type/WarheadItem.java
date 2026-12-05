@@ -1,7 +1,7 @@
 package ds.type;
 
 import arc.graphics.Color;
-import ds.type.dsUnitTypes.parts.IcbmWarhead;
+import mindustry.ctype.UnlockableContent;
 import mindustry.type.Item;
 
 public class WarheadItem extends Item implements WarheadStorage{
@@ -22,5 +22,15 @@ public class WarheadItem extends Item implements WarheadStorage{
     @Override
     public IcbmWarhead getWarhead() {
         return warhead;
+    }
+
+    @Override
+    public UnlockableContent getContent(){
+        return this;
+    }
+
+    @Override
+    public short ID() {
+        return id;
     }
 }

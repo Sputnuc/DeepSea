@@ -15,6 +15,7 @@ public class ContentLoader {
     public static void load(){
         DSWorldProcessHandler.addProcess(new CableProcess("Cable process"));
         DSWorldProcessHandler.addProcesses(new UnitBarProcess("UnitBar process"));
+        Warheads.load();
 
         DSStatusEffects.load();
         DSAttributes.load();

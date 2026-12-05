@@ -258,7 +258,7 @@ public class DSUnits {
             stepSoundVolume *= 0.23f;
             weapons.add(new AdvancedLightWeapon("deepsea-condition-weapon"){{
                 x = -18 / 4f; y = 5 / 4f;
-                reload = 19;
+                reload = 13;
                 rotate = false;
                 top = false;
                 mirror = true;
@@ -406,6 +406,7 @@ public class DSUnits {
         }};
 
         oppression = new DSMechUnitType("oppression"){{
+            mechFrontSway = 0.085f;
             speed = 0.35f;
             health = 9400;
             rotateSpeed *= 0.35f;

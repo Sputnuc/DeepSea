@@ -11,8 +11,9 @@ import deepsea.gen.BallisticMovementc;
 import deepsea.gen.KineticImpactc;
 import ds.ai.AltitudeMissileAi;
 import ds.content.DSFx;
-import ds.type.dsUnitTypes.parts.IcbmWarhead;
+import ds.type.IcbmWarhead;
 import mindustry.ai.types.CommandAI;
+import mindustry.ai.types.MissileAI;
 import mindustry.entities.Effect;
 import mindustry.entities.bullet.ExplosionBulletType;
 import mindustry.game.Team;
@@ -117,7 +118,7 @@ public class IcbmUnitType extends DSUnitType {
         return u;
     }
 
-    public Unit launch(Team team, float x, float y, float rotation, Posc target, IcbmWarhead warHead){
+    public Unit launch(Team team, Unit owner, float x, float y, float rotation, Posc target, IcbmWarhead warHead){
         Unit u = spawn(team, x, y, rotation);
         if(u instanceof BallisticMovementc b){
             b.updateTarget(target);
@@ -128,17 +129,17 @@ public class IcbmUnitType extends DSUnitType {
         return u;
     }
 
-    public Unit launch(Team team, float x, float y, float rotation, float targetX, float targetY, Posc target, IcbmWarhead warHead){
+    public void launch(Team team, Unit owner, float x, float y, float rotation, float targetX, float targetY, Posc target, IcbmWarhead warHead){
         Unit u = spawn(team, x, y, rotation);
         if(u instanceof BallisticMovementc b){
             b.updateTarget(target);
             b.targetX(targetX);
             b.targetY(targetY);
         }
+        if(u.controller() instanceof MissileAI ai) ai.shooter = owner;
         if(u instanceof KineticImpactc c && warHead != null){
             c.setWarHead(warHead);
         }
-        return u;
     }
 
     @Override
@@ -239,5 +240,9 @@ public class IcbmUnitType extends DSUnitType {
         return (vNorm > 0f
                 ? Mathf.lerp(1f, t.shadowRisingReduction, Mathf.clamp(vNorm))
                 : 1f) * t.shadowBendScl;
+    }
+
+    public boolean compatibleWithWarhead(IcbmWarhead warhead){
+        return (warhead.stategic == strategic);
     }
 }

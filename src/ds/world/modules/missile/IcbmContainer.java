@@ -2,15 +2,18 @@ package ds.world.modules.missile;
 
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
+import arc.struct.Seq;
+import arc.util.Log;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import ds.type.WarheadStorage;
 import ds.type.dsUnitTypes.IcbmUnitType;
-import ds.type.dsUnitTypes.parts.IcbmWarhead;
-import ds.type.dsUnitTypes.parts.WarheadHandler;
+import ds.type.IcbmWarhead;
 import mindustry.Vars;
+import mindustry.ctype.ContentType;
 import mindustry.game.Team;
 import mindustry.gen.Posc;
+import mindustry.gen.Unit;
 import mindustry.type.UnitType;
 
 public class IcbmContainer {
@@ -55,16 +58,16 @@ public class IcbmContainer {
         return !strategic();
     }
 
-    public void launch(Team team, float x, float y, float rotation, float targetX, float targetY, Posc target){
-        if (icbmBody != null) icbmBody.launch(team, x, y, rotation, targetX, targetY, target, warhead);
+    public void launch(Team team, Unit owner, float x, float y, float rotation, float targetX, float targetY, Posc target){
+        if (icbmBody != null) icbmBody.launch(team, owner, x, y, rotation, targetX, targetY, target, warhead);
     }
 
-    public void launch(Team team, float x, float y, float rotation, float targetX, float targetY){
-        if (icbmBody != null) icbmBody.launch(team, x, y, rotation, targetX, targetY, null, warhead);
+    public void launch(Team team, Unit owner, float x, float y, float rotation, float targetX, float targetY){
+        if (icbmBody != null) icbmBody.launch(team, owner, x, y, rotation, targetX, targetY, null, warhead);
     }
 
-    public void launch(Team team, float x, float y, float rotation, Posc target){
-        if (icbmBody != null) icbmBody.launch(team, x, y, rotation, target.getX(), target.getY(), target, warhead);
+    public void launch(Team team, Unit owner,  float x, float y, float rotation, Posc target){
+        if (icbmBody != null) icbmBody.launch(team, owner, x, y, rotation, target.getX(), target.getY(), target, warhead);
     }
 
     public boolean sameAs(IcbmContainer missile){
@@ -83,24 +86,62 @@ public class IcbmContainer {
 
     //Region TypeIO
 
+    /**
+     * Сейв: id корпуса (short; id контента переназначаются загрузчиком по именам), имя боеголовки (string; не зависит
+     * от порядка регистрации) и количество (int).
+     */
     public void write(Writes write) {
-        write.s(icbmBody.id);
-        write.str(warhead.name);
+        write.s(icbmBody == null ? -1 : icbmBody.id);
+        write.str(warhead == null ? "" : warhead.name);
         write.i(amount);
     }
 
+    /**
+     * ВСЕГДА читает контейнер целиком, и только потом решает, валиден ли он. Иначе при пропавшем контенте
+     * исключение (или ранний выход) оставит часть байт непрочитанными, а в этой версии игры блок читается из общего
+     * потока без границ - всё, что дальше по карте, съедет.
+     */
     public static IcbmContainer read(Reads read) {
-        UnitType unit = Vars.content.unit(read.s());
-        IcbmWarhead warhead = WarheadHandler.get(read.str());
+        int bodyId = read.s();
+        String warheadName = read.str();
         int amount = read.i();
-        if (unit instanceof IcbmUnitType icbmUnit && warhead != null) {
-            IcbmContainer c = new IcbmContainer(icbmUnit, warhead);
-            c.amount = amount;
-            return c;
+
+        UnitType unit = bodyId >= 0 ? Vars.content.unit(bodyId) : null;
+        IcbmWarhead warhead = IcbmWarhead.getByName(warheadName);
+        if (unit instanceof IcbmUnitType icbmUnit && warhead != null && amount > 0) {
+            return new IcbmContainer(icbmUnit, warhead, amount);
         }
+
+        //молча терять ракеты нельзя: причина должна быть видна в логе
+        Log.warn("IcbmContainer dropped on load: body id=@ (@), warhead '@' (@), amount=@",
+                bodyId, unit == null ? "NOT FOUND" : unit.name, warheadName, warhead == null ? "NOT FOUND" : "ok", amount);
         return null;
     }
 
+    /** Список контейнеров: количество КОНТЕЙНЕРОВ (int) и сами контейнеры. Единственное место записи списка - писать только так. */
+    public static void writeAll(Writes write, Seq<IcbmContainer> list) {
+        int count = 0;
+        for (int i = 0; i < list.size; i++) if (list.get(i) != null) count++;
+
+        Log.debug("IcbmContainer.writeAll: @ container(s)", count);
+        write.i(count);
+        for (int i = 0; i < list.size; i++) {
+            IcbmContainer c = list.get(i);
+            if (c != null) c.write(write);
+        }
+    }
+
+    public static void readAll(Reads read, Seq<IcbmContainer> out) {
+        out.clear();
+        int count = read.i();
+        for (int i = 0; i < count; i++) {
+            IcbmContainer c = read(read); //читает всегда, даже если вернёт null
+            if (c != null) out.add(c);
+        }
+        Log.debug("IcbmContainer.readAll: @ of @ container(s) restored", out.size, count);
+    }
+
+    /** Сеть: id корпуса и id боеголовки (быстрее и короче, чем имя; обе стороны запущены с тем же модом). */
     public void writeNet(Writes write) {
         write.s(icbmBody.id);
         write.s(warhead.id);
@@ -108,9 +149,12 @@ public class IcbmContainer {
     }
 
     public static IcbmContainer readNet(Reads read) {
-        UnitType unit = Vars.content.unit(read.s());
-        IcbmWarhead warhead = WarheadHandler.get(read.s());
+        int bodyId = read.s();
+        short warheadId = read.s();
         int amount = read.i();
+
+        UnitType unit = Vars.content.unit(bodyId);
+        IcbmWarhead warhead = IcbmWarhead.getByID(warheadId);
         if (unit instanceof IcbmUnitType icbmUnit && warhead != null && amount > 0) {
             return new IcbmContainer(icbmUnit, warhead, amount);
         }

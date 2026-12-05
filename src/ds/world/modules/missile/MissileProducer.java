@@ -4,5 +4,5 @@ public interface MissileProducer extends MissileBlock {
 
     IcbmContainer provideMissile();
 
-    IcbmContainer unloadMissile();
+    IcbmContainer takeMissile();
 }

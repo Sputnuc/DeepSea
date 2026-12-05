@@ -1,7 +1,11 @@
 package ds.type;
 
-import ds.type.dsUnitTypes.parts.IcbmWarhead;
+import mindustry.ctype.UnlockableContent;
 
 public interface WarheadStorage {
     IcbmWarhead getWarhead();
+
+    UnlockableContent getContent();
+
+    short ID();
 }

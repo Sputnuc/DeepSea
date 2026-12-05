@@ -18,6 +18,7 @@ import ds.type.entities.bullets.EmptyBulletType;
 import ds.type.entities.parts.KeyFramePart;
 import ds.world.blocks.crafting.*;
 import ds.world.blocks.distribution.*;
+import ds.world.blocks.missile.MissileCrafter;
 import ds.world.blocks.payload.ClosedPayloadConveyor;
 import ds.world.blocks.power.*;
 import ds.world.blocks.production.*;
@@ -69,7 +70,7 @@ public class PiBlocks {
     //TODO ballistic targeting beacon
     public static Block
             //Test
-            ammoTurret,
+            testMissileTurret,
             //Production
             hydraulicDrill, hydraulicWallDrill, gasBore, detonateDrill,
             //Power
@@ -89,7 +90,7 @@ public class PiBlocks {
             //Defends
             aluminiumWall, aluminiumWallLarge, steelWall, steelWallLarge,
             //Payload
-            componentAssembler, isolatedPayloadConveyor,
+            componentAssembler, isolatedPayloadConveyor, missileAssembler,
             //UnitBlocks
             deepUnitFactory, deepUnitReconstructor,
             //Logic
@@ -112,50 +113,12 @@ public class PiBlocks {
         }};
     }
     public static void loadTurrets(){
-        ammoTurret = new AmmoItemTurret("test-ammo-turret"){{
-            requirements(Category.turret, BuildVisibility.sandboxOnly, with());
-            size = 2;
-            range = 22 * 8;
-            ammo(smallApAmmo, smallExAmmo, smallSdAmmo);
-            reload = 180;
-            drawer = new DrawTurret(){{
-                parts.add(new KeyFramePart("-someThing"){{
-                    progress = PartProgress.reload;
-                    moves(
-                            new KeyFrameMove(){{
-                                progressStart = 0;
-                                progressEnd = 0.1f;
-                                moveX = -3;
-                                moveRot = 3;
-                            }},
-                            new KeyFrameMove(){{
-                                progressStart = 0.1f;
-                                progressEnd = 0.25f;
-                                moveX = 0;
-                                moveY = -10;
-                            }},
-                            new KeyFrameMove(){{
-                                progressStart = 0.25f;
-                                progressEnd = 0.5f;
-                                moveX = 0;
-                                moveY = 12;
-                            }},
-                            new KeyFrameMove(){{
-                                progressStart = 0.5f;
-                                progressEnd = 0.75f;
-                                moveX = 0;
-                                moveY = -2;
-                            }},
-                            new KeyFrameMove(){{
-                                progressStart = 0.75f;
-                                progressEnd = 1f;
-                                moveX = 3;
-                                moveY = -3;
-                                moveRot = -3;
-                            }}
-                    );
-                }});
-            }};
+        testMissileTurret = new IcbmLauncherTurret("icbm-test-turret"){{
+            requirements(Category.turret, with(aluminium, 75, silver, 45));
+            size = 3;
+            acceptTacticalBodies = true;
+            reload = 600;
+            missileCapacity = 4;
         }};
         cutoff = new DSHarpoonTurret("cutoff"){{
             emitDirectLight = false;
@@ -259,6 +222,7 @@ public class PiBlocks {
                     under = true;
                 }});
             }};
+            /*
             casing = DSFx.casingEffect(60, 0.125f, 4, 3, 3.25f, 5.3f, 0.1f, new ParticleEffect(){{
                 particles = 2;
                 sizeFrom = 0;
@@ -270,10 +234,14 @@ public class PiBlocks {
                 colorTo = Color.valueOf("ffffff").a(0);
                 lightRadius = lightOpacity = 0 ;
             }}, 2, 0.75f, 6);
+             */
+
             ejectX = 0;
             ejectY = -4.5f;
             casingForce = 3;
+            casingForceRnd = 0.75f;
             ejectRotation = -90;
+            casing = DSFx.casingEffect(120, 0.1f, 0, 2.5f, 4, 6, 0.15f, DSFx.baseSmallCasing.updateEffect, 1, 0.95f, 4 );
             shootSound = DSSounds.shootMortar;
             shake = 7;
             reload = 120;
@@ -326,6 +294,7 @@ public class PiBlocks {
                 spread = 10;
             }};
             casingForce = 3;
+            casingForceRnd = 0.85f;
             ejectPositions = new float[]{
                     -7.5f, -7, 115,
                     7.5f, -7, -115
@@ -993,6 +962,11 @@ public class PiBlocks {
             solid = true;
             size = 2;
             moveTime = 30;
+        }};
+
+        missileAssembler = new MissileCrafter("base-missile-crafter"){{
+            requirements(Category.units, with());
+            size = 3;
         }};
 
         deepUnitFactory = new UnitFactory("deep-unit-factory"){{

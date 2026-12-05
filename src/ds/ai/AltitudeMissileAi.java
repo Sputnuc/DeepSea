@@ -61,6 +61,7 @@ public class AltitudeMissileAi extends MissileAI {
             super.updateMovement();
             return;
         }
+
         float tx = shooter != null && !shooter.dead() ? shooter.aimX : c.targetX();
         float ty = shooter != null && !shooter.dead() ? shooter.aimY : c.targetY();
         float targetAltitude = 0f;

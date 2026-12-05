@@ -40,7 +40,8 @@ public class DSTurret extends Turret {
     @Nullable
     public Casing casing;
     public boolean casingEachBullet = false;
-    public float casingForce = 10;
+    public float casingForce = 4;
+    public float casingForceRnd = 1;
 
     public float ejectX = 0, ejectY = 0, ejectRotation = 0;
     public boolean ejectMirror = false;
@@ -87,14 +88,14 @@ public class DSTurret extends Turret {
                         ejX = x + Angles.trnsx(rotation - 90, ejectPositions[i], ejectPositions[i+1]),
                         ejY = y + Angles.trnsy(rotation - 90, ejectPositions[i], ejectPositions[i+1]);
                 ejectEffect.at(ejX, ejY, rotation + ejectPositions[i+2]);
-                if(casing != null && !casingEachBullet) casing.create(ejX, ejY, rotation + ejectPositions[i+2], casing.angularVelocity * Mathf.sign(ejectPositions[i+2]), casingForce, null);
+                if(casing != null && !casingEachBullet) casing.create(ejX, ejY, rotation + ejectPositions[i+2], casing.angularVelocity * Mathf.sign(ejectPositions[i+2]), casingForce + Mathf.range(casingForceRnd), null);
                 curShot = (curShot + 1) % Math.abs(ejectPositions.length / 3);
             } else{
                 float
                         ejX = x + Angles.trnsx(rotation - 90, ejectX, ejectY),
                         ejY = y + Angles.trnsy(rotation - 90, ejectX, ejectY);
                 ejectEffect.at(ejX, ejY, rotation + ejectRotation);
-                if(casing != null && !casingEachBullet) casing.create(ejX, ejY, rotation + ejectRotation, casingForce);
+                if(casing != null && !casingEachBullet) casing.create(ejX, ejY, rotation + ejectRotation, casingForce + Mathf.range(casingForceRnd));
             }
 
             float
@@ -137,13 +138,13 @@ public class DSTurret extends Turret {
                         ejX = x + Angles.trnsx(rotation - 90, ejectPositions[i], ejectPositions[i+1]),
                         ejY = y + Angles.trnsy(rotation - 90, ejectPositions[i], ejectPositions[i+1]);
                 ammoUseEffect.at(ejX, ejY, rotation + ejectPositions[i+2]);
-                if(casing != null && casingEachBullet) casing.create(ejX, ejY, rotation + ejectPositions[i+2], casing.angularVelocity * Mathf.sign(ejectPositions[i+2]), casingForce, null);
+                if(casing != null && casingEachBullet) casing.create(ejX, ejY, rotation + ejectPositions[i+2], casing.angularVelocity * Mathf.sign(ejectPositions[i+2]), casingForce + Mathf.range(casingForceRnd), null);
             } else{
                 float
                         ejX = x + Angles.trnsx(rotation - 90, ejectX, ejectY),
                         ejY = y + Angles.trnsy(rotation - 90, ejectX, ejectY);
                 ammoUseEffect.at(ejX, ejY, rotation + ejectRotation);
-                if(casing != null && casingEachBullet) casing.create(ejX, ejY, rotation + ejectRotation, casingForce);
+                if(casing != null && casingEachBullet) casing.create(ejX, ejY, rotation + ejectRotation, casingForce + Mathf.range(casingForceRnd));
             }
 
             if(shake > 0){

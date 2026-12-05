@@ -3,7 +3,9 @@ package ds.content.items;
 import arc.graphics.Color;
 import arc.struct.Seq;
 import ds.content.DSBullets;
+import ds.content.Warheads;
 import ds.type.AmmoItem;
+import ds.type.WarheadItem;
 import mindustry.type.Item;
 
 public class PiItems {
@@ -34,6 +36,8 @@ public class PiItems {
             //Mortar
             mediumMortarHeAmmo, mediumMortarClaserAmmo
             ;
+
+    public static WarheadItem warheadItemBase;
 
     public static Seq<Item> piItems = new Seq<>();
 
@@ -121,6 +125,7 @@ public class PiItems {
         }};
 
         loadAmmo();
+        loadWarheads();
     }
 
     protected static void loadAmmo(){
@@ -134,5 +139,9 @@ public class PiItems {
         aaSdAmmo = new AmmoItem("aa-sd-ammo", DSBullets.aaSdBullet, 2);
         mediumMortarHeAmmo = new AmmoItem("medium-mortar-he-ammo", DSBullets.mediumMortarHe, 1);
         mediumMortarClaserAmmo = new AmmoItem("medium-mortar-cluster-ammo", DSBullets.mediumMortarCluster, 1);
+    }
+
+    protected static void loadWarheads(){
+        warheadItemBase = new WarheadItem("warhead-item-base", Warheads.baseHE);
     }
 }
