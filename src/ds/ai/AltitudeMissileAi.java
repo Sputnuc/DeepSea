@@ -16,18 +16,11 @@ public class AltitudeMissileAi extends MissileAI {
         timer.reset(timerTarget, 5f);
     }
 
-    /**
-     * Точный расчёт оставшегося времени полёта (в тиках) с учётом:
-     * 1. Нелинейного разгона (t / missileAccelTime)^2
-     * 2. Текущей физической скорости unit.vel().len() (инерции Mindustry)
-     */
     private float estimateTimeLeft(float dist, float time, float maxSpeed, float accelTime){
         if(dist <= 0.01f) return 0f;
         float currentRealSpeed = unit.vel().len();
 
-        // Если фаза разгона уже прошла или не задана
         if(accelTime <= 0f || time >= accelTime){
-            // Учитываем, что реальная скорость unit.vel() может ещё догонять maxSpeed из-за unit.accel
             float effectiveSpeed = Mathf.lerp(currentRealSpeed, maxSpeed, 0.5f);
             return dist / Math.max(effectiveSpeed, 0.1f);
         }
@@ -35,17 +28,12 @@ public class AltitudeMissileAi extends MissileAI {
         float ratio = Mathf.clamp(time / accelTime);
         float remainingAccelTime = accelTime - time;
 
-        // Интеграл пути, который ракета пройдёт до конца фазы разгона: (Vmax * T / 3) * (1 - (t/T)^3)
         float distDuringAccel = (maxSpeed * accelTime / 3f) * (1f - ratio * ratio * ratio);
-
-        // Вариант А: цель дальше, чем дистанция разгона (ракета успеет выйти на крейсерскую скорость)
         if(dist >= distDuringAccel){
             float cruiseDist = dist - distDuringAccel;
             return remainingAccelTime + (cruiseDist / Math.max(maxSpeed, 0.1f));
         }
-        // Вариант Б: цель ближе дистанции разгона (удар произойдёт ещё на этапе набора скорости)
         else {
-            // Решаем обратное уравнение интеграла: (t_impact / T)^3 = (t / T)^3 + 3 * dist / (Vmax * T)
             float impactRatioCubed = (ratio * ratio * ratio) + (3f * dist) / Math.max(maxSpeed * accelTime, 0.001f);
             float impactTime = accelTime * (float)Math.cbrt(impactRatioCubed);
             return Math.max(impactTime - time, 0.1f);

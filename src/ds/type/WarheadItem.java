@@ -10,13 +10,15 @@ public class WarheadItem extends Item implements WarheadStorage{
     public WarheadItem(String name, IcbmWarhead warhead) {
         super(name);
         this.warhead = warhead;
-        this.warhead.name = name;
+        this.warhead.source = this;
+        this.warhead.rename(name);
     }
 
     public WarheadItem(String name, Color color, IcbmWarhead warhead) {
         super(name, color);
         this.warhead = warhead;
-        this.warhead.name = name;
+        this.warhead.source = this;
+        this.warhead.rename(name);
     }
 
     @Override

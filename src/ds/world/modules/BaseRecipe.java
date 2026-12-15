@@ -19,8 +19,9 @@ import mindustry.world.consumers.ConsumeLiquids;
 import mindustry.world.draw.DrawBlock;
 import mindustry.world.meta.*;
 
-public class BaseRecipe {
+public class BaseRecipe extends UnlockableContent {
 
+    private static int recipeNameIndex = 0;
     public ItemStack[] itemInput;
     public ItemStack[] itemOutput;
     public float powerUse = 0;
@@ -80,14 +81,21 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(){
+        this("deepsea-recipe-" + recipeNameIndex++);
+    }
+
+    public BaseRecipe(String name){
+        super(name);
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, float craftTime){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.craftTime = craftTime;
@@ -95,6 +103,7 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, float craftTime, float powerUse){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.craftTime = craftTime;
@@ -102,12 +111,14 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, LiquidStack[] liquidInput){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.liquidInput = liquidInput;
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, LiquidStack[] liquidInput, float craftTime){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.liquidInput = liquidInput;
@@ -115,6 +126,7 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, LiquidStack[] liquidInput, float craftTime, float powerUse){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.liquidInput = liquidInput;
@@ -123,6 +135,7 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, LiquidStack[] liquidInput, LiquidStack[] liquidOutput){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.liquidInput = liquidInput;
@@ -130,6 +143,7 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, LiquidStack[] liquidInput, LiquidStack[] liquidOutput, float craftTime){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.liquidInput = liquidInput;
@@ -138,6 +152,7 @@ public class BaseRecipe {
     }
 
     public BaseRecipe(ItemStack[] itemInput, ItemStack[] itemOutput, LiquidStack[] liquidInput, LiquidStack[] liquidOutput, float craftTime, float powerUse){
+        this();
         this.itemInput = itemInput;
         this.itemOutput = itemOutput;
         this.liquidInput = liquidInput;
@@ -147,7 +162,7 @@ public class BaseRecipe {
     }
 
     public boolean showReqList(){
-        return itemInput.length > 0 || liquidInput != null;
+        return (itemInput != null && itemInput.length > 0) || (liquidInput != null && liquidInput.length > 0);
     }
 
     public void addRequire(ItemStack[] items){
@@ -174,14 +189,36 @@ public class BaseRecipe {
 
     //Checks all input items and liquids
     public boolean recipeIsValid(){
-        if (!Vars.state.isCampaign() || !needDoUnlock || recipeReq == null) return true;
-       for (UnlockableContent ct : recipeReq){
-           if(!ct.unlocked()) return false;
-       }
-       return true;
+        if (!Vars.state.isCampaign() || !needDoUnlock) return true;
+
+        if (!alwaysUnlocked && !unlocked()) {
+            boolean requirementsUnlocked = recipeReq == null || recipeReq.isEmpty();
+            if(recipeReq != null){
+                requirementsUnlocked = true;
+                for (UnlockableContent ct : recipeReq){
+                    if(!ct.unlocked()){
+                        requirementsUnlocked = false;
+                        break;
+                    }
+                }
+            }
+
+            if(requirementsUnlocked){
+                quietUnlock();
+            }else{
+                return false;
+            }
+        }
+
+        if(recipeReq != null){
+            for (UnlockableContent ct : recipeReq){
+                if(!ct.unlocked()) return false;
+            }
+        }
+        return true;
     }
 
-    public void init(){
+    public void initRecipe(){
         if(itemInput != null) addConsumers(itemInput);
         if(liquidInput != null) addConsumers(liquidInput);
         if(needDoUnlock){
@@ -225,7 +262,7 @@ public class BaseRecipe {
                 t.table(in ->{
                     in.left();
                     OrderedMap<Stat, Seq<StatValue>> map = recipeStats.toMap().get(StatCat.crafting);
-                    Seq<StatValue> arr = map.get(Stat.input);
+                    Seq<StatValue> arr = map == null ? null : map.get(Stat.input);
                     if(arr != null) {
                         for (StatValue value : arr) {
                             value.display(in);
@@ -253,7 +290,7 @@ public class BaseRecipe {
                 t.table(out ->{
                     out.right();
                     OrderedMap<Stat, Seq<StatValue>> map = recipeStats.toMap().get(StatCat.crafting);
-                    Seq<StatValue> arr = map.get(Stat.output);
+                    Seq<StatValue> arr = map == null ? null : map.get(Stat.output);
                     if(arr != null) {
                         for (StatValue value : arr) {
                             value.display(out);
@@ -274,9 +311,46 @@ public class BaseRecipe {
         return itemInput != null || itemOutput != null;
     }
 
+    @Override
+    public mindustry.ctype.ContentType getContentType(){
+        return mindustry.ctype.ContentType.typeid_UNUSED;
+    }
+
+    @Override
+    public void loadIcon(){
+        super.loadIcon();
+        if(itemOutput != null && itemOutput.length > 0 && itemOutput[0] != null && itemOutput[0].item != null){
+            uiIcon = itemOutput[0].item.uiIcon;
+            fullIcon = itemOutput[0].item.fullIcon;
+        }else if(liquidOutput != null && liquidOutput.length > 0 && liquidOutput[0] != null && liquidOutput[0].liquid != null){
+            uiIcon = liquidOutput[0].liquid.uiIcon;
+            fullIcon = liquidOutput[0].liquid.fullIcon;
+        }
+    }
+
+    @Override
+    public void getDependencies(arc.func.Cons<UnlockableContent> cons){
+        if(recipeReq != null){
+            recipeReq.each(cons);
+        }
+    }
+
+    @Override
+    public ItemStack[] researchRequirements(){
+        if(recipeReq == null || recipeReq.isEmpty()) return new ItemStack[0];
+
+        Seq<ItemStack> requirements = new Seq<>();
+        for(UnlockableContent content : recipeReq){
+            if(content instanceof Item item){
+                requirements.add(new ItemStack(item, 1));
+            }
+        }
+        return requirements.toArray(ItemStack.class);
+    }
+
     public void displayOut(Stats stats) {
-        if(itemInput != null)stats.add(Stat.output, stats.timePeriod < 0 ? StatValues.items(itemOutput) : StatValues.items(stats.timePeriod, itemOutput));
-        if(liquidOutput != null)stats.add(Stat.output, StatValues.liquids(1, liquidOutput));
+        if(itemOutput != null) stats.add(Stat.output, stats.timePeriod < 0 ? StatValues.items(itemOutput) : StatValues.items(stats.timePeriod, itemOutput));
+        if(liquidOutput != null) stats.add(Stat.output, StatValues.liquids(1, liquidOutput));
     }
 
     public boolean shouldConsume(Building build){

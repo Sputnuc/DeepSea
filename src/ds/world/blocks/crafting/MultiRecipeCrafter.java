@@ -4,8 +4,12 @@ import arc.Core;
 import arc.audio.Sound;
 import arc.func.Func;
 import arc.graphics.Color;
+import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
+import arc.scene.ui.Button;
+import arc.scene.ui.ButtonGroup;
+import arc.scene.ui.ScrollPane;
 import arc.scene.ui.layout.Table;
 import arc.struct.EnumSet;
 import arc.struct.OrderedMap;
@@ -112,7 +116,7 @@ public class MultiRecipeCrafter extends Block {
             r.apply(this);
             if(r.powerUse > 0) hasPower = true;
         }
-        for(BaseRecipe r : recipes) r.init();
+        for(BaseRecipe r : recipes) r.initRecipe();
 
         //Dynamic consumer for recipes (from Carpe Diem)
         consume(new Consume(){
@@ -278,15 +282,18 @@ public class MultiRecipeCrafter extends Block {
 
         //Getting current recipe from current recipe index.
         public BaseRecipe getCurRecipe(){
-            if (recipeIDX < 0 || recipeIDX >= recipes.size || !recipes.get(recipeIDX).recipeIsValid()) {
+            if (recipeIDX < 0 || recipeIDX >= recipes.size) {
                 return null;
             }
-            return recipes.get(recipeIDX);
+            BaseRecipe recipe = recipes.get(recipeIDX);
+            return recipe != null && recipe.recipeIsValid() ? recipe : null;
         }
 
         //Setting new recipe by index
         public void setRecipe(int idx){
-            if(recipes.get(idx).recipeIsValid()) {
+            if(idx < 0 || idx >= recipes.size) return;
+            BaseRecipe recipe = recipes.get(idx);
+            if(recipe != null && recipe.recipeIsValid()) {
                 recipeChangeSound.at(x, y);
                 recipeChangeEffect.at(x, y, size);
                 progress = 0;
@@ -384,6 +391,7 @@ public class MultiRecipeCrafter extends Block {
         @Override
         public boolean acceptLiquid(Building source, Liquid liquid) {
             if (!hasLiquids) return false;
+            if(liquidCapacity <= 0f || liquids.get(liquid) >= liquidCapacity) return false;
 
             BaseRecipe currentRecipe = getCurRecipe();
             boolean recipeConsumes = false;
@@ -436,52 +444,77 @@ public class MultiRecipeCrafter extends Block {
         //Buttons when pressed etc.
         @Override
         public void buildConfiguration(Table table){
-            table.table(Styles.grayPanel, t ->{
-                t.image().color(Pal.gray).height(4).growX().row();
-                t.table(buttons ->{
-                    for(int i = 0; i < recipes.size; i++){
-                        final int recipeIndex = i;
-                        BaseRecipe recipe = recipes.get(i);
-                        if(recipe == null) continue;
+            int index = 0;
+            Table buttonTable = new Table();
+            buttonTable.top();
+            buttonTable.defaults().growX();
+            ButtonGroup<Button> group = new ButtonGroup<>();
+            group.setMinCheckCount(0);
+            group.setMaxCheckCount(1);
+            for(BaseRecipe r : recipes){
+                Button b = new Button(Styles.clearTogglei);
+                group.add(b);
+                Table content = new Table();
+                content.top();
 
-                        boolean isCurrent = recipeIDX == recipeIndex;
+                Table recipeTable = new Table();
+                recipeTable.top();
+                if(!r.recipeIsValid()){
+                    recipeTable.image(Icon.lock).pad(4).fill().grow();
+                    content.add(recipeTable).pad(4).grow();
 
-                        buttons.button(b ->{
-                            b.center();
-                            if(recipe.recipeIsValid()) {
-                                b.table(content -> {
-                                    content.stack(
-                                            new Table(td -> {
-                                                td.table(input -> addRecipeResources(input, recipe))
-                                                        .left().grow().pad(10f);
-                                                if(recipe.powerUse != 0){
-                                                    td.table(pwrUse ->{
-                                                        pwrUse.image(Icon.power).color(Pal.accent);
-                                                        pwrUse.add(Strings.autoFixed(recipe.powerUse * 60, 2) + "/s");
-                                                    });
-                                                }
-                                                td.table(arrow -> {
-                                                    arrow.image(Icon.right).color(Pal.darkishGray).size(20f);
-                                                }).pad(12f);
-                                                td.add(Core.bundle.format("ui.craftTime", Strings.autoFixed(recipe.craftTime / 60, 2)));
+                }else {
+                    recipeTable.table(input -> {
+                        addRecipeResources(input, r);
+                        if(r.powerUse > 0){
+                            input.row();
+                            input.table(
+                                power -> {
+                                    power.image(Icon.power).size(30f).pad(3f).color(Pal.accent);
+                                    power.add(Strings.autoFixed(r.powerUse * 60, 3) + "/s").fontScale(0.82f);
+                                }
+                            ).left();
+                        }
+                    }).pad(6f).left().top();
 
-                                                td.table(output -> addOutputResources(output, recipe))
-                                                        .right().grow().pad(10f);
-                                            })
-                                    ).growX().row();
-                                }).grow();
-                                b.update(() -> b.setChecked(isCurrent));
-                            } else b.image(Icon.cancel).color(Color.white).size(20);
-                        }, Styles.togglet, () ->{
-                            if(!isCurrent & recipes.get(recipeIndex).recipeIsValid()) {
-                                configure(recipeIndex);
-                                setRecipe(recipeIndex);
-                            }
-                            deselect();
-                        }).growX().row();
-                    }
-                }).pad(4);
-            });
+                    recipeTable.table(arr->{
+                        arr.image(Icon.right).center().top();
+                        arr.row();
+                        arr.image(Icon.crafting).size(20).pad(8).top();
+                        arr.row();
+                        arr.add(Strings.autoFixed(r.craftTime / 60, 3) + Core.bundle.get("unit.seconds")).fontScale(0.75f).color(Pal.accent).top().pad(2);
+                    }).center().top().pad(4f).growX();
+
+                    recipeTable.table(output -> {
+                        output.top().right();
+                        addOutputResources(output, r);
+                    }).right().pad(4f).top();
+                    content.add(recipeTable).growX();
+                    final int finalIndex = index;
+                    b.changed(() -> {
+                        configure(finalIndex);
+                        deselect();
+                    });
+                    b.setChecked(recipeIDX == finalIndex);
+
+                }
+                b.setDisabled(!r.recipeIsValid());
+                b.add(content).pad(2f).growX();
+                buttonTable.add(b).pad(1f).growX();
+                buttonTable.row();
+                index++;
+            }
+
+
+            table.table(panel -> {
+                ScrollPane scroll = new ScrollPane(buttonTable, Styles.smallPane);
+                scroll.setScrollingDisabled(true, false);
+                scroll.setFadeScrollBars(false);
+                scroll.setOverscroll(false, false);
+
+
+                panel.add(scroll).growX().maxHeight(400f);
+            }).pad(2f);
         }
 
         @Override
@@ -493,26 +526,21 @@ public class MultiRecipeCrafter extends Block {
 
             for (Func<Building, Bar> bar : this.block.listBars()) {
                 if (getCurRecipe().hasLiquids() && !liquidAdded && bar == liquidBarPos) {
-                    if(getCurRecipe().liquidInput != null) for (LiquidStack liquid : getCurRecipe().liquidInput) {
-                        Bar liquidBar = liquidBarMap.get("liquid-" + liquid.liquid.name, () -> new Bar(
-                                () -> liquid.liquid.localizedName,
-                                liquid.liquid::barColor,
-                                () -> this.liquids.get(liquid.liquid) / liquidCapacity
-                        ));
+                    Seq<Liquid> shownLiquids = new Seq<>();
+                    BaseRecipe recipe = getCurRecipe();
 
-                        table.add(liquidBar).growX();
-                        table.row();
+                    if(recipe.liquidInput != null) for (LiquidStack stack : recipe.liquidInput) {
+                        if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)) {
+                            shownLiquids.add(stack.liquid);
+                            addLiquidBar(table, stack.liquid);
+                        }
                     }
 
-                    if(getCurRecipe().liquidOutput != null) for (LiquidStack liquid : getCurRecipe().liquidOutput) {
-                        Bar liquidBar = liquidBarMap.get("liquid-" + liquid.liquid.name, () -> new Bar(
-                                () -> liquid.liquid.localizedName,
-                                liquid.liquid::barColor,
-                                () -> this.liquids.get(liquid.liquid) / liquidCapacity
-                        ));
-
-                        table.add(liquidBar).growX();
-                        table.row();
+                    if(recipe.liquidOutput != null) for (LiquidStack stack : recipe.liquidOutput) {
+                        if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)) {
+                            shownLiquids.add(stack.liquid);
+                            addLiquidBar(table, stack.liquid);
+                        }
                     }
                     liquidAdded = true;
                     continue;
@@ -525,47 +553,69 @@ public class MultiRecipeCrafter extends Block {
                 }
             }
         }
+
+        private void addLiquidBar(Table table, Liquid liquid) {
+            Bar liquidBar = liquidBarMap.get("liquid-" + liquid.name, () -> new Bar(
+                    () -> liquid.localizedName,
+                    liquid::barColor,
+                    () -> liquidCapacity > 0f ? Mathf.clamp(liquids.get(liquid) / liquidCapacity) : 0f
+            ));
+
+            table.add(liquidBar).growX();
+            table.row();
+        }
         //Interface functions...
         private void addRecipeResources(Table table, BaseRecipe recipe){
-            if(recipe.itemInput != null){
-                for(ItemStack input : recipe.itemInput){
-                    if(input == null || input.item == null) continue;
-                    addResourceElement(table, input.item.uiIcon,
-                            Strings.autoFixed(input.amount / (recipe.craftTime / 60), 3) + "/s", false);
+            table.table(inp -> {
+                int count = 0;
+                if(recipe.itemInput != null){
+                    for(ItemStack input : recipe.itemInput){
+                        if(input == null || input.item == null) continue;
+                        addResourceElement(inp, input.item.uiIcon,
+                                Strings.autoFixed(input.amount / (recipe.craftTime / 60), 2) + "/s", false);
+                        if(++count % 3 == 0) inp.row();
+                    }
                 }
-            }
-            if(recipe.liquidInput != null){
-                for(LiquidStack liquid : recipe.liquidInput){
-                    if(liquid == null || liquid.liquid == null) continue;
-                    addResourceElement(table, liquid.liquid.uiIcon,
-                            Strings.autoFixed(liquid.amount * 60, 3) + "/s", false);
+                if(recipe.liquidInput != null){
+                    for(LiquidStack liquid : recipe.liquidInput){
+                        if(liquid == null || liquid.liquid == null) continue;
+                        addResourceElement(inp, liquid.liquid.uiIcon,
+                                Strings.autoFixed(liquid.amount * 60, 2) + "/s", false);
+                        if(++count % 3 == 0) inp.row();
+                    }
                 }
-            }
+            }).pad(4).grow().left();
         }
         private void addOutputResources(Table table, BaseRecipe recipe){
-            if(recipe.itemOutput != null){
-                for(ItemStack output : recipe.itemOutput){
-                    if(output == null || output.item == null) continue;
-                    addResourceElement(table, output.item.uiIcon,
-                            Strings.autoFixed(output.amount / (recipe.craftTime / 60), 3) + "/s", true);
+            table.table(out-> {
+                int count = 0;
+                if(recipe.itemOutput != null){
+                    for(ItemStack output : recipe.itemOutput){
+                        if(output == null || output.item == null) continue;
+                        addResourceElement(out, output.item.uiIcon,
+                                Strings.autoFixed(output.amount / (recipe.craftTime / 60), 2) + "/s", true);
+                        if(++count % 3 == 0) out.row();
+                    }
                 }
-            }
-            if(recipe.liquidOutput != null){
-                for(LiquidStack liquid : recipe.liquidOutput){
-                    if(liquid == null || liquid.liquid == null) continue;
-                    addResourceElement(table, liquid.liquid.uiIcon,
-                            Strings.autoFixed(liquid.amount * 60, 3) + "/s", true);
+                if(recipe.liquidOutput != null){
+                    for(LiquidStack liquid : recipe.liquidOutput){
+                        if(liquid == null || liquid.liquid == null) continue;
+                        addResourceElement(out, liquid.liquid.uiIcon,
+                                Strings.autoFixed(liquid.amount * 60, 2) + "/s", true);
+                        if(++count % 3 == 0) out.row();
+                    }
                 }
-            }
+            }).pad(4).grow().right();
         }
 
         private void addResourceElement(Table table, TextureRegion icon, String text, boolean isOutput){
             table.table(element -> {
-                element.image(icon).size(25).padRight(4);
-            });
-            if (!isOutput) {
-                table.left();
-            }
+                element.left();
+                element.image(icon).size(30f).fontScale(0.9f);
+                element.row();
+                element.add(text).color(isOutput ? Pal.heal : Pal.accent);
+                element.left();
+            }).pad(4).left();
         }
 
         @Override

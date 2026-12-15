@@ -68,6 +68,8 @@ public class IcbmUnitType extends DSUnitType {
 
     public IcbmUnitType(String name) {
         super(name);
+        lightRadius = 0;
+        lightOpacity = 0;
         speed = 5;
         flying = true;
         softShadowScl = 0.45f;

@@ -356,6 +356,8 @@ public class DSFx {
             colorInterp = Interp.pow5In;
             colorFrom = Color.valueOf("ffffff").a(0.75f);
             colorTo = Color.valueOf("ffffff").a(0);
+            lightOpacity = 0;
+            lightScl = 0;
         }};
     }};
 

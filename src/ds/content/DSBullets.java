@@ -39,7 +39,7 @@ public class DSBullets {
             hitEffect = despawnEffect = DSFx.dsBulletHit;
             hitColor = frontColor = DSPal.dsBulletFront;
             backColor = DSPal.dsBulletBack;
-            shootEffect = DSFx.dsShoot;
+            shootEffect = Fx.shootBigColor;
             ammoMultiplier = 1;
             hitShake = 0.75f;
             armorMultiplier = 0.85f;
@@ -61,7 +61,7 @@ public class DSBullets {
             despawnEffect = Fx.none;
             hitColor = frontColor = DSPal.dsBulletFront;
             backColor = DSPal.dsBulletBack;
-            shootEffect = DSFx.dsShoot;
+            shootEffect = Fx.shootBigColor;
             trailEffect = DSFx.dsBulletTrail;
             trailInterval = 1.25f;
             ammoMultiplier = 1;
@@ -76,7 +76,7 @@ public class DSBullets {
             hitEffect = despawnEffect = DSFx.dsBulletHit;
             hitColor = frontColor = Color.valueOf("ffcca8");
             backColor = Color.valueOf("e88f74");
-            shootEffect = DSFx.dsShoot;
+            shootEffect = Fx.shootBigColor;
             ammoMultiplier = 1;
             hitShake = 1.75f;
             pierce = true;

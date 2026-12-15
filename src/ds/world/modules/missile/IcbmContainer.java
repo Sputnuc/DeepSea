@@ -86,35 +86,25 @@ public class IcbmContainer {
 
     //Region TypeIO
 
-    /**
-     * Сейв: id корпуса (short; id контента переназначаются загрузчиком по именам), имя боеголовки (string; не зависит
-     * от порядка регистрации) и количество (int).
-     */
     public void write(Writes write) {
         write.s(icbmBody == null ? -1 : icbmBody.id);
-        write.str(warhead == null ? "" : warhead.name);
+        IcbmWarhead.write(write, warhead);
         write.i(amount);
     }
 
-    /**
-     * ВСЕГДА читает контейнер целиком, и только потом решает, валиден ли он. Иначе при пропавшем контенте
-     * исключение (или ранний выход) оставит часть байт непрочитанными, а в этой версии игры блок читается из общего
-     * потока без границ - всё, что дальше по карте, съедет.
-     */
     public static IcbmContainer read(Reads read) {
         int bodyId = read.s();
-        String warheadName = read.str();
+        IcbmWarhead warhead = IcbmWarhead.read(read);
         int amount = read.i();
 
         UnitType unit = bodyId >= 0 ? Vars.content.unit(bodyId) : null;
-        IcbmWarhead warhead = IcbmWarhead.getByName(warheadName);
         if (unit instanceof IcbmUnitType icbmUnit && warhead != null && amount > 0) {
             return new IcbmContainer(icbmUnit, warhead, amount);
         }
 
         //молча терять ракеты нельзя: причина должна быть видна в логе
-        Log.warn("IcbmContainer dropped on load: body id=@ (@), warhead '@' (@), amount=@",
-                bodyId, unit == null ? "NOT FOUND" : unit.name, warheadName, warhead == null ? "NOT FOUND" : "ok", amount);
+        Log.warn("IcbmContainer dropped on load: body id=@ (@), warhead (@), amount=@",
+                bodyId, unit == null ? "NOT FOUND" : unit.name, warhead == null ? "NOT FOUND" : "ok", amount);
         return null;
     }
 

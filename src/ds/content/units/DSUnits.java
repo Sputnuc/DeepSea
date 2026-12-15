@@ -95,7 +95,7 @@ public class DSUnits {
             mineFloor = true;
             mineWalls = true;
             drawCell = false;
-            mineTier = 4;
+            mineTier = 3;
             weapons.add(new AdvancedLightWeapon(){{
                 x = 2;
                 y = 1;
@@ -258,7 +258,7 @@ public class DSUnits {
             stepSoundVolume *= 0.23f;
             weapons.add(new AdvancedLightWeapon("deepsea-condition-weapon"){{
                 x = -18 / 4f; y = 5 / 4f;
-                reload = 13;
+                reload = 15;
                 rotate = false;
                 top = false;
                 mirror = true;
@@ -267,7 +267,7 @@ public class DSUnits {
                 shootSound = DSSounds.shootSmallWeapon;
                 shootSoundVolume = 0.35f;
                 shake = 1.5f;
-                bullet = new BasicBulletType(8f, 22){{
+                bullet = new BasicBulletType(8f, 20){{
                     height = 13;
                     width = 10;
                     lightOpacity = 0.75f;
@@ -291,7 +291,7 @@ public class DSUnits {
             armor = 2 * tierMultipliers[1];
             hitSize = 13;
             stepSound = DSSounds.dsMechStep;
-            abilities.add(new AdvancedArmorPlateAbility(StatusEffects.slow, 3){{
+            abilities.add(new AdvancedArmorPlateAbility(StatusEffects.slow, 10){{
                 healthMultiplier = 0.65f;
             }});
             stepSoundPitch = 0.7f;
@@ -305,21 +305,14 @@ public class DSUnits {
                         reload = 65;
                         shake = 3.5f;
                         recoil = 2.1f;
-                        shootSound = Sounds.shootDiffuse;
-                        shootSoundVolume = 0.6f;
+                        shootSound = DSSounds.shootDeepSeaShotgun;
+                        shootSoundVolume = 1.25f;
                         lightLength = 15 * tilesize;
                         lightCone = 35f;
                         shootY = 6;
                         inaccuracy = 10;
-                        shootStatus = StatusEffects.slow;
                         shootStatusDuration = 70;
-                        shoot = new ShootMulti(
-                                new ShootPattern(){{
-                                    shots = 9;
-                            }},
-                                new ShootPattern(){{
-                                    shots = 2; shotDelay = 10;
-                            }});
+                        shoot.shots = 9;
                         velocityRnd = 0.25f;
                         bullet = new BasicBulletType(12, 24.5f){{
                             recoil = 0.03f;

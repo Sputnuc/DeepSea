@@ -149,11 +149,13 @@ public class PiEnv {
         sulfurFloor = new Floor("sulfur-floor"){{
             variants = 4;
             itemDrop = PiItems.sulfur;
+            playerUnmineable = true;
             wall = sulfurWall;
         }};
         sulfurWall = new StaticWall("sulfur-wall"){{
             variants = 3;
             itemDrop = PiItems.sulfur;
+            playerUnmineable = true;
         }};
 
         sulfurCrystal = new Prop("sulfur-crystal"){{
@@ -218,6 +220,7 @@ public class PiEnv {
         manganeseHydroxideFloor = new Floor("manganese-hydroxide-floor"){{
             variants = 7;
             itemDrop = PiItems.manganeseHydroxide;
+
         }};
         manganeseHydroxideCrystals = new StaticWall("manganese-hydroxide-crystals"){{
             itemDrop = PiItems.manganeseHydroxide;

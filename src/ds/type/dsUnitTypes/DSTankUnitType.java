@@ -7,6 +7,8 @@ import mindustry.type.unit.TankUnitType;
 public class DSTankUnitType extends TankUnitType {
     public DSTankUnitType(String name) {
         super(name);
+        lightRadius = 0;
+        lightOpacity = 0;
         outlineColor = DSPal.dsUnitOutline;
         constructor = TankUnit::create;
     }

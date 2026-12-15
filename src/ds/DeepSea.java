@@ -3,9 +3,10 @@ package ds;
 import arc.Events;
 import deepsea.gen.EntityRegistry;
 import ds.content.ContentLoader;
-import ds.content.DSMusicLoader;
+import ds.content.DSSoundControl;
 import ds.type.entities.Cable;
-import ds.wprocesses.DSWorldProcessHandler;
+import ds.wprocesses.DSGlobalProcessHandler;
+import ds.world.wproc.OrderManager;
 import ds.world.graphics.DSEnvRenderers;
 import ds.world.wproc.CustomLogic;
 import mindustry.Vars;
@@ -15,7 +16,7 @@ import mindustry.mod.*;
 
 public class DeepSea extends Mod{
     public DeepSea(){
-        ClassMap.classes.put("WorldProcessor", DSWorldProcessHandler.class);
+        ClassMap.classes.put("WorldProcessor", DSGlobalProcessHandler.class);
     }
 
     @Override
@@ -23,32 +24,34 @@ public class DeepSea extends Mod{
         EntityRegistry.register();
 
         ContentLoader.load();
-        DSWorldProcessHandler.load();
+        DSGlobalProcessHandler.load();
         DSEnvRenderers.init();
         Events.on(EventType.ClientLoadEvent.class, e -> {
             IconLoader.loadIcons();
-            DSWorldProcessHandler.init();
+            DSGlobalProcessHandler.init();
         });
     }
 
     @Override
     public void init() {
         Cable.load();
+        CustomLogic.init();
+        OrderManager.init();
         //DSMusicLoader.attach();
         if (!Vars.headless && Vars.ui != null) {
             Events.on(EventType.ClientLoadEvent.class, e -> {
                 UI.init();
+                OrderManager.initClient();
                 DSSetting.init();
-                CustomLogic.init();
-                DSMusicLoader.load();
-                DSMusicLoader.attach();
+                DSSoundControl.install();
             });
         }
 
-        Events.run(EventType.Trigger.update, DSWorldProcessHandler::update);
+        Events.run(EventType.Trigger.update, DSGlobalProcessHandler::update);
+
         Events.on(EventType.StateChangeEvent.class, e ->{
             if (e.from != GameState.State.menu && e.to == GameState.State.menu) {
-                DSWorldProcessHandler.resetProcesses();
+                DSGlobalProcessHandler.resetProcesses();
             }
         });
     }

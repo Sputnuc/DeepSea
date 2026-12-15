@@ -6,6 +6,7 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Angles;
+import arc.math.Mathf;
 import arc.math.geom.Geometry;
 import arc.math.geom.Point2;
 import arc.struct.Seq;
@@ -16,6 +17,8 @@ import mindustry.gen.Building;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Pal;
 import mindustry.world.Block;
+import mindustry.world.Tile;
+import mindustry.world.blocks.Autotiler;
 import mindustry.world.blocks.power.PowerNode;
 import mindustry.world.meta.BlockGroup;
 import mindustry.world.meta.Stat;
@@ -24,13 +27,24 @@ import static mindustry.Vars.tilesize;
 import static mindustry.Vars.world;
 import static mindustry.input.Placement.calculateBridges;
 
-public class PowerWire extends PowerNode {
-    public TextureRegion connectorRegion = new TextureRegion();
+public class PowerWire extends PowerNode implements Autotiler {
     public TextureRegion connectorRegionExt = new TextureRegion();
 
     public Color glowColor = Color.valueOf("ffa6b0");
 
     public float glowWidth = 6;
+
+    public TextureRegion[] regions;
+
+    @Override
+    public void load(){
+        super.load();
+        regions = new TextureRegion[16];
+        for(int i = 0; i < 16; i++){
+            regions[i] = Core.atlas.find(name + "-" + i);
+        }
+        connectorRegionExt = Core.atlas.find(this.name + "-connector-extended");
+    }
 
 
     public PowerWire(String name) {
@@ -63,13 +77,6 @@ public class PowerWire extends PowerNode {
     }
 
     @Override
-    public void load(){
-        super.load();
-        connectorRegion = Core.atlas.find(this.name + "-connector");
-        connectorRegionExt = Core.atlas.find(this.name + "-connector-extended");
-    }
-
-    @Override
     public void drawPlace(int x, int y, int rotation, boolean valid) {
         drawPotentialLinks(x, y);
         drawOverlay(x * tilesize + offset, y * tilesize + offset, rotation);
@@ -77,19 +84,17 @@ public class PowerWire extends PowerNode {
 
     @Override
     public void drawPlanRegion(BuildPlan plan, Eachable<BuildPlan> list) {
-        super.drawPlanRegion(plan, list);
-        if(plan.tile() == null) return;
+        int[] bits = getTiling(plan, list);
+        if(bits == null) return;
 
-        list.each(other -> {
-            if (other.breaking || other == plan || !(other.block.hasPower || other.block.consumesPower || other.block.conductivePower) || other.samePos(plan)) return;
-            for(int i = 0; i < 4; i++){
-                Point2 p = Geometry.d4(i);
-                if(other.x == plan.x + p.x && other.y == plan.y + p.y){
-                    Draw.rect(connectorRegion, plan.x, plan.y, Angles.angle(plan.x, plan.y, other.x, other.y));
-                }
+        int connect = 0;
+        for(int i = 0; i < 4; i++){
+            if((bits[3] & (1 << i)) != 0){
+                connect |= 1 << Mathf.mod(plan.rotation - i, 4);
             }
-        });
-
+        }
+        Draw.rect(regions[connect], plan.drawx(), plan.drawy());
+        super.drawPlanRegion(plan, list);
     }
     @Override
     public void changePlacementPath(Seq<Point2> points, int rotation) {
@@ -101,22 +106,31 @@ public class PowerWire extends PowerNode {
         //no
     }
 
+    @Override
+    public boolean blends(Tile tile, int rotation, int otherx, int othery, int otherrot, Block otherblock) {
+
+        return otherblock.hasPower;
+    }
+
     public class WireBuild extends PowerNodeBuild{
 
         @Override
         public void draw() {
-            int trns = block.size/2 + 1;
+            int mask = 0;
             for(int i = 0; i < 4; i++){
-                Point2 p = Geometry.d4(i);
-                Building accept = this.nearby(p.x * trns, p.y * trns);
-                if(accept != null && accept.block.hasPower){
-                    if(Vars.state.rules.lighting) Drawf.light(x, y,x + p.x,y + p.y, glowWidth, glowColor, this.power.graph.getPowerBalance() > 0 ? 0.25f : 0.05f);
-                    if(accept.block.squareSprite || accept.block == this.block){
-                        Draw.rect(connectorRegion, x, y, Angles.angle(p.x, p.y));
-                    } else Draw.rect(connectorRegionExt, x, y, Angles.angle(p.x, p.y));
+                if(blends(tile, 0, Mathf.mod(-i, 4))){
+                    mask |= 1 << i;
                 }
             }
-            Draw.reset();
+            Draw.rect(regions[mask], x, y);
+
+            int trns = block.size/2 + 1;
+            for(int i = 0; i < 4; i++){
+                Building accept = this.nearby(Geometry.d4(i).x * trns, Geometry.d4(i).y * trns);
+                if(accept != null && accept.block.hasPower && !accept.block.squareSprite && accept.block != this.block){
+                    Draw.rect(connectorRegionExt, x, y, Angles.angle(Geometry.d4(i).x, Geometry.d4(i).y));
+                }
+            }
         }
 
         @Override
@@ -125,7 +139,7 @@ public class PowerWire extends PowerNode {
             int trns = block.size/2 + 1;
             for(int i = 0; i < 4; i++){
                 Building accept = this.nearby(Geometry.d4(i).x * trns, Geometry.d4(i).y * trns);
-                if(accept != null && accept.block.hasPower){
+                if(accept != null && accept.block.hasPower && accept.block != this.block){
                     Drawf.square(accept.x, accept.y, accept.block.size * tilesize / 2f + 2, 90, Pal.place);
                 }
             }

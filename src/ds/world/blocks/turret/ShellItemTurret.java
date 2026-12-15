@@ -28,10 +28,10 @@ import mindustry.world.meta.Stats;
 
 import static mindustry.Vars.content;
 
-public class AmmoItemTurret extends DSTurret {
+public class ShellItemTurret extends DSTurret {
     public Seq<AmmoItem> ammoTypes = new Seq<>();
 
-    public AmmoItemTurret(String name) {
+    public ShellItemTurret(String name) {
         super(name);
         hasItems = true;
     }

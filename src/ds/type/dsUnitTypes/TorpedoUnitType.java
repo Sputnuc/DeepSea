@@ -31,6 +31,8 @@ public class TorpedoUnitType extends MissileUnitType {
     public Seq<UnderwaterUnitEngine> undEngines = new Seq<>();
     public TorpedoUnitType(String name) {
         super(name);
+        lightRadius = 0;
+        lightOpacity = 0;
         constructor = TorpedoUnit::create;
         health = 40;
         trailLength = 0;

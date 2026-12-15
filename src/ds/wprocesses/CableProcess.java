@@ -3,7 +3,7 @@ package ds.wprocesses;
 import arc.struct.Seq;
 import ds.type.entities.Cable;
 
-public class CableProcess extends  WorldProcess{
+public class CableProcess extends GlobalProcess {
     public CableProcess(String name) {
         super(name);
     }

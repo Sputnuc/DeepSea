@@ -1,14 +1,10 @@
 package ds.type.entities.weapons;
 
 import arc.math.Angles;
-import arc.struct.Seq;
+import ds.wprocesses.GlobalLightProcess;
 import mindustry.Vars;
 import mindustry.entities.units.WeaponMount;
-import mindustry.game.FogControl;
-import mindustry.gen.FogEvent;
 import mindustry.gen.Unit;
-import ds.draw.*;
-import mindustry.world.Block;
 
 public class AdvancedLightWeapon extends DSWeapon {
     public float lightLength = 180;
@@ -27,26 +23,19 @@ public class AdvancedLightWeapon extends DSWeapon {
     @Override
     public void update(Unit unit, WeaponMount mount){
         super.update(unit, mount);
-        if (Vars.state.rules.lighting) drawLight(unit, mount);
+        if (Vars.state.rules.lighting && unit.team == Vars.player.team()){
+            updateLight(unit, mount);
+        }else{
+            GlobalLightProcess.removeLight(unit, mount);
+        }
     }
 
-    @Override
-    public void draw(Unit unit, WeaponMount mount){
-        super.draw(unit, mount);
-        if(Vars.state.isPaused()) drawLight(unit, mount);
-    }
-
-    public void drawLight(Unit unit , WeaponMount mount){
-            float mountX = unit.x + Angles.trnsx(unit.rotation - 90, x, y);
-            float mountY = unit.y + Angles.trnsy(unit.rotation - 90, x, y);
-            float weaponRotation = unit.rotation - 90 + (rotate ? mount.rotation : baseRotation);
-            float wX = mountX + Angles.trnsx(weaponRotation, this.shootX, this.shootY);
-            float wY = mountY + Angles.trnsy(weaponRotation, this.shootX, this.shootY);
-            if (lightTileable) {
-                DrawDirLight.DrawLightBeam(wX, wY, mount.rotation + unit.rotation(), lightLength, lightCone, rayWidth);
-            } else {
-                DrawDirLight.DrawLightBeamNonTileable(wX, wY, mount.rotation + unit.rotation(), lightLength, lightCone, rayWidth);
-            }
-
+    private void updateLight(Unit unit, WeaponMount mount){
+        float mountX = unit.x + Angles.trnsx(unit.rotation - 90, x, y);
+        float mountY = unit.y + Angles.trnsy(unit.rotation - 90, x, y);
+        float weaponRotation = unit.rotation - 90 + (rotate ? mount.rotation : baseRotation);
+        float lightX = mountX + Angles.trnsx(weaponRotation, shootX, shootY);
+        float lightY = mountY + Angles.trnsy(weaponRotation, shootX, shootY);
+        GlobalLightProcess.updateLight(unit, mount, lightX, lightY, mount.rotation + unit.rotation(), lightLength, lightCone, rayWidth, lightTileable);
     }
 }

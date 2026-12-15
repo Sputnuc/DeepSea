@@ -4,6 +4,7 @@ import arc.math.Angles;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import arc.util.Time;
+import ds.ai.DSCommands;
 import ds.type.dsUnitTypes.SubmarineUnitType;
 import ds.world.meta.DSEnv;
 import ent.anno.Annotations.*;
@@ -16,8 +17,7 @@ import mindustry.type.UnitType;
 import mindustry.world.Tile;
 import mindustry.world.blocks.environment.Floor;
 
-import static mindustry.Vars.control;
-import static mindustry.Vars.state;
+import static mindustry.Vars.*;
 
 @EntityComponent
 abstract class SubmarineMoveComp implements WaterMovec, Velc{
@@ -45,6 +45,14 @@ abstract class SubmarineMoveComp implements WaterMovec, Velc{
 
     @Override
     public void update(){
+        boolean piloted = Vars.player != null && Vars.player.unit() == self();
+        if(piloted){
+            boolean shouldSubmerge = !diving() && Vars.player.boosting;
+            submerge(shouldSubmerge);
+        }else if(isCommandable()){
+            boolean shouldSubmerge = !diving() && command() != null && command().hasStance(DSCommands.submergeStance);
+            submerge(shouldSubmerge);
+        }
         detectTime = Math.max(detectTime - Time.delta, 0);
         if(!dead) elevation = diving() ? 1f : 0f;
         submerging = !diving() ? submerging : 0f;

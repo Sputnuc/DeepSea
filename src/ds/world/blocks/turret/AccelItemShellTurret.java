@@ -15,7 +15,7 @@ import mindustry.world.meta.StatUnit;
 
 import static mindustry.Vars.tilesize;
 
-public class AccelItemAmmoTurret extends AmmoItemTurret{
+public class AccelItemShellTurret extends ShellItemTurret {
 
     public float speedUpPerShoot = 2;
     //0.5f = 150%, 0.6f = 160% etc.
@@ -25,7 +25,7 @@ public class AccelItemAmmoTurret extends AmmoItemTurret{
 
     public float cooldownInterval = 60f;
 
-    public AccelItemAmmoTurret(String name) {
+    public AccelItemShellTurret(String name) {
         super(name);
     }
 

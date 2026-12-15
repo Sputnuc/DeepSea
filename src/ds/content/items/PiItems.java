@@ -45,14 +45,14 @@ public class PiItems {
         aluminium = new Item("aluminium"){{
             color = Color.valueOf("d7c0e0");
             cost = 0.75f;
-            hardness = 3;
+            hardness = 2;
             alwaysUnlocked = true;
             piItems.add(this);
         }};
         silver = new Item("silver"){{
             color = Color.valueOf("edfdff");
             cost = 1.15f;
-            hardness = 4;
+            hardness = 3;
             alwaysUnlocked = true;
             piItems.add(this);
         }};

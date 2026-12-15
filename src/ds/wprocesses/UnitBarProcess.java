@@ -8,7 +8,7 @@ import mindustry.core.GameState;
 import mindustry.game.EventType;
 import mindustry.gen.Unit;
 
-public class UnitBarProcess extends WorldProcess{
+public class UnitBarProcess extends GlobalProcess {
 
     public static final Seq<BarData> activeBars = new Seq<>();
 

@@ -6,10 +6,12 @@ import arc.math.Mathf;
 import arc.struct.Seq;
 import arc.util.Tmp;
 import deepsea.gen.SubmarineMovec;
+import ds.ai.DSCommands;
 import ds.world.graphics.DSPal;
 import ds.type.dsUnitTypes.parts.UnderwaterUnitEngine;
 import ds.world.meta.DSEnv;
 import mindustry.content.Fx;
+import mindustry.ai.UnitStance;
 import mindustry.entities.Effect;
 import mindustry.gen.Sounds;
 import mindustry.gen.Unit;
@@ -31,6 +33,8 @@ public class SubmarineUnitType extends DSUnitType {
 
     public SubmarineUnitType(String name) {
         super(name);
+        lightRadius = 0;
+        lightOpacity = 0;
         fallEngineEffect = Fx.none;
         fallEffect = Fx.none;
         fallSpeed *= 0.35f;
@@ -38,7 +42,7 @@ public class SubmarineUnitType extends DSUnitType {
         flying = true;
         engineOffset = 3;
         engineSize = 0;
-        strafePenalty = 0.15f;
+        strafePenalty = 0.05f;
         accel = 1 / (hitSize * 10);
         drag = accel * 0.8f;
         underwaterDrag = accel * 0.5f;
@@ -60,6 +64,15 @@ public class SubmarineUnitType extends DSUnitType {
         super.init();
         omniMovement = omni;
         emitWalkEffect = false;
+        stances.add(DSCommands.submergeStance);
+    }
+
+    @Override
+    public void getUnitStances(Unit unit, Seq<UnitStance> out){
+        super.getUnitStances(unit, out);
+        if(unit instanceof SubmarineMovec submarine && submarine.diving()){
+            out.remove(DSCommands.submergeStance, true);
+        }
     }
 
     public void drawUnderwater(Unit unit){

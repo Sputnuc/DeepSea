@@ -2,20 +2,15 @@ package ds.content.blocks;
 
 
 import arc.graphics.Color;
-import arc.graphics.g2d.Draw;
-import arc.graphics.g2d.Fill;
 import arc.math.Interp;
 import arc.struct.Seq;
-import arc.util.Tmp;
 import ds.content.DSFx;
 import ds.content.DSSounds;
 import ds.content.DSStatusEffects;
 import ds.content.items.PiItems;
 import ds.content.units.DSUnits;
-import ds.type.Casing;
 import ds.type.dsUnitTypes.TorpedoUnitType;
 import ds.type.entities.bullets.EmptyBulletType;
-import ds.type.entities.parts.KeyFramePart;
 import ds.world.blocks.crafting.*;
 import ds.world.blocks.distribution.*;
 import ds.world.blocks.missile.MissileCrafter;
@@ -163,7 +158,7 @@ public class PiBlocks {
                 returnSpeed = 3;
             }};
         }};
-        irritation = new AmmoItemTurret("irritation"){{
+        irritation = new ShellItemTurret("irritation"){{
             lightCone = 45;
             scaledHealth = 90;
             requirements(Category.turret, with(aluminium, 75, silver, 45));
@@ -181,7 +176,7 @@ public class PiBlocks {
             inaccuracy = 1;
             shootCone = 10;
             velocityRnd = 0.1f;
-            shootSound = Sounds.shootDiffuse;
+            shootSound = DSSounds.shootDeepSeaShotgun;
             consumePower(30/60f);
             range = 17 * tilesize;
             reload = 40;
@@ -206,7 +201,7 @@ public class PiBlocks {
             ammo(smallBackshotAmmo, smallClusterAmmo);
             maxAmmo = 10;
         }};
-        altitude = new AmmoItemTurret("altitude"){{
+        altitude = new ShellItemTurret("altitude"){{
             requirements(Category.turret, with(aluminium, 95, silver, 75, graphite, 25));
             size = 2;
             consumePower(1);
@@ -254,7 +249,7 @@ public class PiBlocks {
             lifeRnd = 0.1f;
         }};
 
-        execution = new AccelItemAmmoTurret("execution"){{
+        execution = new AccelItemShellTurret("execution"){{
             lightCone = 45;
             requirements(Category.turret, with(aluminium, 125, silver, 35, graphite, 50, manganese, 35));
             size = 3;
@@ -275,7 +270,8 @@ public class PiBlocks {
             cooldownSpeed = 1f;
             targetGround = false;
             consumePower(1.5f);
-            shootSound = Sounds.shootDisperse;
+            shootSound = DSSounds.shootDeepSeaV1;
+            shootSoundVolume = 0.6f;
             range = 30 * tilesize;
             drawer = new DrawTurret("ds-turret-"){{
                 for(int i = 0; i < 2; i++){

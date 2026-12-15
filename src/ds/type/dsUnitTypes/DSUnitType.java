@@ -7,6 +7,8 @@ public class DSUnitType extends UnitType {
 
     public DSUnitType(String name) {
         super(name);
+        lightRadius = 0;
+        lightOpacity = 0;
         outlineColor = DSPal.dsUnitOutline;
     }
 

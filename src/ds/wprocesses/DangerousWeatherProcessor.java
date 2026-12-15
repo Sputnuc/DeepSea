@@ -9,7 +9,7 @@ import mindustry.gen.Bullet;
 import mindustry.gen.Sounds;
 import mindustry.type.Weather;
 
-public class DangerousWeatherProcessor extends WorldProcess{
+public class DangerousWeatherProcessor extends GlobalProcess {
 
     public Weather weather;
 

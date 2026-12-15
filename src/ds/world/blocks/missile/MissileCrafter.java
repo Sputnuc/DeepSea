@@ -6,6 +6,7 @@ import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.struct.Seq;
 import arc.util.Eachable;
+import arc.util.Nullable;
 import arc.util.Strings;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
@@ -26,6 +27,8 @@ import mindustry.ui.Bar;
 import mindustry.world.blocks.payloads.*;
 import mindustry.world.draw.*;
 
+import static mindustry.Vars.tilesize;
+
 public class MissileCrafter extends PayloadBlock {
     public int missileCapacity = 1;
     public boolean allowDifferentMissiles = true;
@@ -35,6 +38,8 @@ public class MissileCrafter extends PayloadBlock {
     public float baseCraftTime = 600;
 
     public DrawBlock drawer = new DrawDefault();
+    @Nullable
+    public DrawBlock overlayDrawer;
 
     public MissileCrafter(String name) {
         super(name);
@@ -150,7 +155,7 @@ public class MissileCrafter extends PayloadBlock {
                         c.consumeMissile(takeMissile());
                         unloadingProgress = unloadingProgress % 1;
                     } else unloadingProgress += edelta() / unloadTime;
-                }
+                } else unloadingProgress = Mathf.approachDelta(unloadingProgress, 0, 0.1f);
             }
             speedScl = Mathf.lerpDelta(speedScl, Mathf.num(valid), 0.05f);
             time += edelta() * speedScl;
@@ -159,6 +164,10 @@ public class MissileCrafter extends PayloadBlock {
         @Override
         public float totalProgress(){
             return totalProgress;
+        }
+
+        public float unloadingProgress(){
+            return unloadingProgress;
         }
 
         public boolean constructing(){
@@ -183,8 +192,7 @@ public class MissileCrafter extends PayloadBlock {
 
         @Override
         public void draw(){
-            Draw.rect(region, x, y);
-
+            drawer.draw(this);
             //draw input
             boolean fallback = true;
             for(int i = 0; i < 4; i++){
@@ -197,10 +205,13 @@ public class MissileCrafter extends PayloadBlock {
 
             if(constructing() && hasArrived()){
                 Draw.draw(Layer.blockOver, () -> {
-                    Draw.alpha(1f - progress/ constructTime());
-                    Draw.rect(loadedIcbmBody.fullIcon, x, y, rotation - 90);
+                    float moveX = Mathf.cosDeg(rotation * 90) * size * tilesize * unloadingProgress(), moveY = Mathf.sinDeg(rotation * 90) * size * tilesize * unloadingProgress();
+                    Draw.alpha(progress);
+                    Draw.rect(loadedIcbmBody.fullIcon, x, y, rotation * 90 - 90);
+                    Draw.alpha(1);
+                    if(unloadingProgress > 0.05f) Draw.rect(loadedIcbmBody.fullIcon, x + moveX, y + moveY, rotation * 90 - 90);
                     Draw.reset();
-                    Drawf.construct(this, loadedIcbmBody, rotation - 90, progress / constructTime(), speedScl, time);
+                    Drawf.construct(this, loadedIcbmBody, rotation * 90 - 90, progress / constructTime(), speedScl, time);
                 });
             }else{
                 Draw.z(Layer.blockOver);
@@ -208,8 +219,7 @@ public class MissileCrafter extends PayloadBlock {
                 drawPayload();
             }
 
-            Draw.z(Layer.blockOver + 0.1f);
-            Draw.rect(topRegion, x, y);
+            if(overlayDrawer != null) overlayDrawer.draw(this);
         }
 
 
@@ -223,9 +233,8 @@ public class MissileCrafter extends PayloadBlock {
 
             //загруженные в крафтер корпус и боеголовка тоже состояние: без них после загрузки сборка "теряет" ввод
             int bodyId = read.s();
-            String warheadName = read.str();
             loadedIcbmBody = bodyId >= 0 && Vars.content.unit(bodyId) instanceof IcbmUnitType t ? t : null;
-            loadedWarhead = IcbmWarhead.getByName(warheadName);
+            loadedWarhead = IcbmWarhead.read(read);
 
             IcbmContainer.readAll(read, missiles);
             updateMissileAmount();
@@ -237,7 +246,7 @@ public class MissileCrafter extends PayloadBlock {
             writes.f(progress);
             writes.f(unloadingProgress);
             writes.s(loadedIcbmBody == null ? -1 : loadedIcbmBody.id);
-            writes.str(loadedWarhead == null ? "" : loadedWarhead.name);
+            IcbmWarhead.write(writes, loadedWarhead);
             IcbmContainer.writeAll(writes, missiles);
         }
     }

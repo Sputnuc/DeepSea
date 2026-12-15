@@ -9,7 +9,7 @@ import mindustry.world.Tile;
 
 import static mindustry.Vars.tilesize;
 
-public abstract class WorldProcess {
+public abstract class GlobalProcess {
 
     public static void logStateProcess(Object obj){
             Log.info((String) obj);
@@ -31,7 +31,7 @@ public abstract class WorldProcess {
         logProcess(obj, false);
     }
 
-    public WorldProcess(String name){
+    public GlobalProcess(String name){
         this.name = name;
     }
 
