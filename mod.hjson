@@ -1,6 +1,6 @@
 name: "deepsea"
 main: "ds.DeepSea"
-version: 0.4 (indev)
+version: 0.4.5 (pre-beta)
 minGameVersion: 159
 
 displayName: "Project: [#324ba6[]]Deep [#5aa9d6[]]Sea[white[]]"

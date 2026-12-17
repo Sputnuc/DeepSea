@@ -247,6 +247,7 @@ public class PiBlocks {
             unitSort = UnitSorts.grouped;
             inaccuracy = 5;
             lifeRnd = 0.1f;
+            targetAir = false;
         }};
 
         execution = new AccelItemShellTurret("execution"){{

@@ -1,12 +1,14 @@
 package ds;
 
 import arc.Events;
+import arc.Core;
 import deepsea.gen.EntityRegistry;
 import ds.content.ContentLoader;
 import ds.content.DSSoundControl;
 import ds.type.entities.Cable;
 import ds.wprocesses.DSGlobalProcessHandler;
 import ds.world.wproc.OrderManager;
+import ds.world.wproc.CutsceneManager;
 import ds.world.graphics.DSEnvRenderers;
 import ds.world.wproc.CustomLogic;
 import mindustry.Vars;
@@ -38,12 +40,16 @@ public class DeepSea extends Mod{
         CustomLogic.init();
         OrderManager.init();
         //DSMusicLoader.attach();
-        if (!Vars.headless && Vars.ui != null) {
+        if (!Vars.headless) {
             Events.on(EventType.ClientLoadEvent.class, e -> {
-                UI.init();
-                OrderManager.initClient();
-                DSSetting.init();
-                DSSoundControl.install();
+                Core.app.post(() -> {
+                    if(Vars.ui == null || Vars.ui.hudGroup == null) return;
+                    UI.init();
+                    OrderManager.initClient();
+                    CutsceneManager.initClient();
+                    DSSetting.init();
+                    DSSoundControl.install();
+                });
             });
         }
 

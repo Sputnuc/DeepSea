@@ -1,8 +1,6 @@
 package ds.world.blocks.production;
 
 import arc.*;
-import arc.func.Cons;
-import arc.func.Intc2;
 import arc.graphics.*;
 import arc.graphics.g2d.*;
 import arc.math.*;
@@ -11,7 +9,6 @@ import arc.struct.*;
 import arc.util.*;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
-import mindustry.Vars;
 import mindustry.entities.Effect;
 import mindustry.entities.units.*;
 import mindustry.game.*;
@@ -111,17 +108,17 @@ public class WallDrill extends Block {
 
     @Override
     public void drawPlace(int x, int y, int rotation, boolean valid){
-        float eff = getEfficiency(x, y, rotation, null, null);
+        float eff = outputAmount(x, y, rotation);
         drawPlaceText(Core.bundle.formatFloat("bar.drillspeed", 60f / drillTime * eff, 2), x, y, valid);
     }
 
     @Override
     public boolean canPlaceOn(Tile tile, Team team, int rotation){
-        return getEfficiency(tile.x, tile.y, rotation, null, null) > 0;
+        return outputAmount(tile.x, tile.y, rotation) > 0;
     }
 
-    float getEfficiency(int tx, int ty, int rotation, @Nullable Cons<Tile> ctile, @Nullable Intc2 cpos){
-        float eff = 0f;
+    int outputAmount(int tx, int ty, int rotation){
+        int eff = 0;
         int cornerX = tx - (size-1)/2, cornerY = ty - (size-1)/2, s = size;
 
         for(int i = 0; i < size; i++){
@@ -146,18 +143,11 @@ public class WallDrill extends Block {
                 }
             }
 
-            if(cpos != null){
-                cpos.get(rx, ry);
-            }
-
             Tile other = world.tile(rx, ry);
             if(other != null && other.solid()){
                 Item drop = other.wallDrop();
                 if(drop != null && drop.hardness <= tier && (blockedItems == null || !blockedItems.contains(drop))){
-                    eff += 1f;
-                    if(ctile != null){
-                        ctile.get(other);
-                    }
+                    eff += 1;
                 }
             }
         }
@@ -168,10 +158,7 @@ public class WallDrill extends Block {
         public float lastDrillSpeed;
         public float time;
         public float warmup;
-        public float lastEfficiency;
         public Tile[] facing = new Tile[size];
-        public Point2[] laserPositions = new Point2[size];
-        public @Nullable Item lastItem;
         public float totalTime;
 
         @Override
@@ -184,25 +171,19 @@ public class WallDrill extends Block {
         public void updateTile(){
             super.updateTile();
 
-            if(laserPositions[0] == null){
-                for(int i = 0; i < size; i++){
-                    laserPositions[i] = new Point2();
-                    nearbySide(tileX(), tileY(), rotation, i, laserPositions[i]);
-                }
-            }
-
-            warmup = Mathf.approachDelta(warmup, Mathf.num(efficiency > 0), 1f / 60f);
-
             updateFacing();
-
-            float eff = getEfficiency(tile.x, tile.y, rotation, null, null);
             float multiplier = Mathf.lerp(1f, liquidBoostIntensity, optionalEfficiency);
-            lastEfficiency = eff * multiplier * timeScale * efficiency;
+            int targets = 0;
+            for(Tile target : facing){
+                if(target != null) targets++;
+            }
+            float drillEfficiency = multiplier * targets * timeScale * efficiency;
 
-            lastDrillSpeed = lastEfficiency / drillTime;
+            lastDrillSpeed = drillEfficiency / drillTime;
+            warmup = Mathf.approachDelta(warmup, Mathf.num(drillEfficiency > 0), 1f / 60f);
 
-            if(lastEfficiency > 0){
-                time += edelta() * lastEfficiency;
+            if(drillEfficiency > 0){
+                time += edelta() * multiplier;
 
                 if(wasVisible && warmup > 0.5f){
                     for(int i = 0; i < size; i++){
@@ -213,11 +194,9 @@ public class WallDrill extends Block {
                             float effectX = targetTile.worldx() + Mathf.range(3f) - dx * tilesize;
                             float effectY = targetTile.worldy() + Mathf.range(3f) - dy * tilesize;
 
-                            drillEffect.at(
-                                    effectX,
-                                    effectY,
-                                    targetTile.block().mapColor
-                            );
+                            if(drillEffect != null){
+                                drillEffect.at(effectX, effectY, targetTile.block().mapColor);
+                            }
                         }
                     }
                 }
@@ -235,7 +214,7 @@ public class WallDrill extends Block {
                 }
             }
 
-            totalTime += edelta() * warmup * (eff <= 0f ? 0f : 1f);
+            totalTime += edelta() * warmup;
 
             if(timer(timerDump, dumpTime / timeScale)){
                 dump();
@@ -247,8 +226,6 @@ public class WallDrill extends Block {
                 facing[i] = null;
             }
 
-            lastItem = null;
-            boolean multiple = false;
             int found = 0;
 
             int cornerX = tile.x - (size-1)/2, cornerY = tile.y - (size-1)/2;
@@ -282,18 +259,11 @@ public class WallDrill extends Block {
                     if(drop != null && drop.hardness <= tier && (blockedItems == null || !blockedItems.contains(drop))){
                         facing[found] = other;
 
-                        if(lastItem != null && lastItem != drop){
-                            multiple = true;
-                        }
-                        lastItem = drop;
                         found++;
                     }
                 }
             }
 
-            if(multiple){
-                lastItem = null;
-            }
         }
 
         @Override
@@ -313,20 +283,18 @@ public class WallDrill extends Block {
             Draw.rect(block.region, x, y);
             Draw.rect(topRegion, x, y, rotdeg());
 
-            int[] idxHolder = {0};
-            getEfficiency(tile.x, tile.y, rotation, null, (cx, cy) -> {
-                int sign = idxHolder[0] >= size/2 && size % 2 == 0 ? -1 : 1;
-                float dx = Geometry.d4x(rotation) * 0.5f;
-                float dy = Geometry.d4y(rotation) * 0.5f;
-                float vx = (cx - dx) * tilesize;
-                float vy = (cy - dy) * tilesize;
+            for(int i = 0; i < size; i++){
+                Tile targetTile = facing[i];
+                if(targetTile != null){
+                    float dx = Geometry.d4x(rotation) * 0.5f;
+                    float dy = Geometry.d4y(rotation) * 0.5f;
+                    float drx = targetTile.worldx() - dx * tilesize;
+                    float dry = targetTile.worldy() - dy * tilesize;
 
-                Draw.z(Layer.blockOver);
-                Draw.rect(rotatorBottomRegion, vx, vy, totalTime * rotateSpeed * sign);
-                Draw.rect(rotatorRegion, vx, vy);
-                idxHolder[0]++;
-            });
-
+                    Draw.rect(rotatorBottomRegion, drx, dry, totalTime * rotateSpeed);
+                    Draw.rect(rotatorRegion, drx, dry);
+                }
+            }
             Draw.reset();
         }
 

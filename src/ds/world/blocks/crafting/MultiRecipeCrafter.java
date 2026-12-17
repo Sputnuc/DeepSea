@@ -12,7 +12,6 @@ import arc.scene.ui.ButtonGroup;
 import arc.scene.ui.ScrollPane;
 import arc.scene.ui.layout.Table;
 import arc.struct.EnumSet;
-import arc.struct.OrderedMap;
 import arc.struct.Seq;
 import arc.util.Eachable;
 import arc.util.Strings;
@@ -55,7 +54,6 @@ public class MultiRecipeCrafter extends Block {
     public float warmupSpeed = 0.019f;
     public boolean recipesUniqueDrawers = false;
     public int[] liquidOutputDirections = {-1};
-    private final OrderedMap<String, Bar> liquidBarMap = new OrderedMap<>();
     public Sound recipeChangeSound = Sounds.blockRotate;
     public Effect recipeChangeEffect = Fx.placeBlock;
 
@@ -519,49 +517,76 @@ public class MultiRecipeCrafter extends Block {
 
         @Override
         public void displayBars(Table table) {
-            if (getCurRecipe() == null) return;
+            Table bars = new Table();
+            BaseRecipe[] displayedRecipe = {getCurRecipe()};
 
-            var liquidBarPos = barMap.get("liquid");
-            boolean liquidAdded = false;
+            table.add(bars).growX().row();
+            rebuildBars(bars, displayedRecipe[0]);
+            bars.update(() -> {
+                BaseRecipe recipe = getCurRecipe();
+                if(displayedRecipe[0] != recipe){
+                    displayedRecipe[0] = recipe;
+                    rebuildBars(bars, recipe);
+                }
+            });
+        }
 
-            for (Func<Building, Bar> bar : this.block.listBars()) {
-                if (getCurRecipe().hasLiquids() && !liquidAdded && bar == liquidBarPos) {
-                    Seq<Liquid> shownLiquids = new Seq<>();
-                    BaseRecipe recipe = getCurRecipe();
+        private void rebuildBars(Table table, BaseRecipe recipe) {
+            table.clearChildren();
+            Func<Building, Bar> liquidBarPosition = barMap.get("liquid");
+            boolean liquidBarsAdded = false;
 
-                    if(recipe.liquidInput != null) for (LiquidStack stack : recipe.liquidInput) {
-                        if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)) {
-                            shownLiquids.add(stack.liquid);
-                            addLiquidBar(table, stack.liquid);
-                        }
+            for(Func<Building, Bar> bar : block.listBars()){
+                if(bar == liquidBarPosition){
+                    if(recipe != null && recipe.hasLiquids()){
+                        addRecipeLiquidBars(table, recipe);
+                        liquidBarsAdded = true;
                     }
-
-                    if(recipe.liquidOutput != null) for (LiquidStack stack : recipe.liquidOutput) {
-                        if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)) {
-                            shownLiquids.add(stack.liquid);
-                            addLiquidBar(table, stack.liquid);
-                        }
-                    }
-                    liquidAdded = true;
                     continue;
                 }
 
-                Bar result = (Bar) bar.get(this);
-                if (result != null) {
+                Bar result = bar.get(this);
+                if(result != null){
                     table.add(result).growX();
                     table.row();
+                    table.row();
+                }
+            }
+
+            if(!liquidBarsAdded && recipe != null && recipe.hasLiquids()){
+                addRecipeLiquidBars(table, recipe);
+            }
+        }
+
+        private void addRecipeLiquidBars(Table table, BaseRecipe recipe) {
+            Seq<Liquid> shownLiquids = new Seq<>();
+            if(recipe.liquidInput != null){
+                for(LiquidStack stack : recipe.liquidInput){
+                    if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)){
+                        shownLiquids.add(stack.liquid);
+                        addLiquidBar(table, stack.liquid);
+                    }
+                }
+            }
+            if(recipe.liquidOutput != null){
+                for(LiquidStack stack : recipe.liquidOutput){
+                    if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)){
+                        shownLiquids.add(stack.liquid);
+                        addLiquidBar(table, stack.liquid);
+                    }
                 }
             }
         }
 
         private void addLiquidBar(Table table, Liquid liquid) {
-            Bar liquidBar = liquidBarMap.get("liquid-" + liquid.name, () -> new Bar(
+            Bar liquidBar = new Bar(
                     () -> liquid.localizedName,
                     liquid::barColor,
-                    () -> liquidCapacity > 0f ? Mathf.clamp(liquids.get(liquid) / liquidCapacity) : 0f
-            ));
+                    () -> block.liquidCapacity > 0f ? Mathf.clamp(liquids.get(liquid) / block.liquidCapacity) : 0f
+            );
 
             table.add(liquidBar).growX();
+            table.row();
             table.row();
         }
         //Interface functions...
