@@ -1,5 +1,6 @@
 package ds.content.units;
 
+import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.Lines;
@@ -14,6 +15,7 @@ import ds.content.DSSounds;
 import ds.content.DSStatusEffects;
 import ds.content.items.PiItems;
 import ds.type.dsUnitTypes.*;
+import ds.type.entities.abilities.ActiveAbility;
 import ds.type.entities.abilities.AdvancedArmorPlateAbility;
 import ds.type.entities.bullets.EmptyBulletType;
 import ds.type.entities.weapons.AntiTorpedoesWeapon;
@@ -39,6 +41,7 @@ import mindustry.entities.pattern.ShootPattern;
 import mindustry.gen.Sounds;
 import mindustry.gen.UnitEntity;
 import mindustry.graphics.Drawf;
+import mindustry.graphics.Pal;
 import mindustry.type.UnitType;
 import mindustry.type.Weapon;
 
@@ -100,8 +103,8 @@ public class DSUnits {
                 x = 2;
                 y = 1;
                 shootCone = 15;
-                lightCone = 27.5f;
-                lightLength = 11f * 8;
+                lightCone = 30;
+                lightLength = 13f * 8;
                 lightTileable = false;
                 shootSound = Sounds.shootAlpha;
                 rotate = false;
@@ -164,7 +167,7 @@ public class DSUnits {
                 x = 0; y = 3;
                 mirror = false;
                 lightCone = 30;
-                lightLength = 30 * tilesize;
+                lightLength = 19 * tilesize;
                 shootSound = Sounds.shootRetusa;
                 lightTileable = false;
                 reload = 90;
@@ -176,8 +179,8 @@ public class DSUnits {
                     keepVelocity = false;
                     speed = 0.001f;
                     spawnUnit = new TorpedoUnitType("basic-torpedo"){{
-                        speed = 4f;
-                        lifetime = 58;
+                        speed = 2.5f;
+                        lifetime = 60f;
                         rotateSpeed = 1.75f;
                         maxRange = 5;
                         deathSound = Sounds.explosionPlasmaSmall;
@@ -210,8 +213,8 @@ public class DSUnits {
                 x = 24/4f; y = 1;
                 shootY = 4;
                 mirror = true;
-                lightCone = 13;
-                lightLength = 30*tilesize;
+                lightCone = 35;
+                lightLength = 30 * tilesize;
                 shootSound = Sounds.shootRetusa;
                 lightTileable = false;
                 reload = 60;
@@ -302,7 +305,7 @@ public class DSUnits {
                         mirror = true;
                         rotate = false;
                         top = false;
-                        reload = 65;
+                        reload = 50;
                         shake = 3.5f;
                         recoil = 2.1f;
                         shootSound = DSSounds.shootDeepSeaShotgun;
@@ -406,9 +409,6 @@ public class DSUnits {
             armor = 3 * tierMultipliers[3];
             hitSize = 26;
             abilities.add(
-                    new RegenAbility(){{
-                        amount = 0.15f;
-                    }},
                     new ShieldArcAbility(){{
                         radius = 25;
                         regen = 0.25f;
@@ -417,6 +417,18 @@ public class DSUnits {
                         angle = 140;
                         width = 3.75f;
                         chanceDeflect = 0.35f;
+                    }},
+                    new ActiveAbility("Overload"){{
+                        activateOnShoot = true;
+                        onShoot = false;
+                        endLagDuration = 1800;
+                        duration = 1200;
+                        reload = 1800;
+                        applyStatus = StatusEffects.overclock;
+                        endLagEffect = StatusEffects.sapped;
+                        displayBar = true;
+                        activeBarColor = Pal.accent;
+                        barName = Core.bundle.get("ability.oppression.overload");
                     }}
             );
             stepSound = DSSounds.dsMechStep;
@@ -432,22 +444,20 @@ public class DSUnits {
                         rotationLimit = 15f;
                         shootCone = 25f;
                         top = false;
-                        reload = 60;
+                        reload = 15;
                         shake = 5.5f;
                         recoil = 4.1f;
                         shootSound = DSSounds.shootHeavy;
-                        shootSoundVolume = 0.85f;
+                        shootSoundVolume = 0.55f;
                         lightLength = 19 * tilesize;
                         lightCone = 35f;
-                        shootY = 11;
-                        inaccuracy = 2;
-                        shoot.shots = 2;
-                        shoot.shotDelay = 14;
+                        shootY = 13;
+                        inaccuracy = 4;
                         ejectX = 3.5f;
                         ejectY = -5;
                         ejectEffect = casing4;
 
-                        bullet = new BasicBulletType(20, 115){{
+                        bullet = new BasicBulletType(20, 140){{
                             splashDamage = 56;
                             splashDamageRadius = 20;
                             sprite = "missile-large";
@@ -576,8 +586,8 @@ public class DSUnits {
         //Tanks
         note = new DSTankUnitType("note"){{
             speed = 0.2f;
-            health = 280;
-            armor = 3;
+            health = 420;
+            armor = 7;
             hitSize = 12;
             treadRects = new Rect[] {
                     new Rect(-22f, -24f, 11, 50)
@@ -620,8 +630,8 @@ public class DSUnits {
         }};
         sound = new DSTankUnitType("sound"){{
             speed = 0.18f;
-            health = 600;
-            armor = 3 * tierMultipliers[1];
+            health = 1300;
+            armor = 7 * tierMultipliers[1];
             hitSize = 16;
             treadRects = new Rect[] {
                     new Rect(-26f, -31f, 11, 66)
@@ -629,6 +639,12 @@ public class DSUnits {
             treadPullOffset = 5;
             tankMoveVolume *= 0.35f;
             tankMoveSound = Sounds.tankMove;
+            healColor = Color.valueOf("7ba8db");
+            abilities.add(
+                    new RegenAbility(){{
+                        amount = 0.1f;
+                    }}
+            );
             weapons.add(
                     new DSWeapon("deepsea-sound-light-weapon"){{
                         x = -30 / 4f; y = -20 / 4f;

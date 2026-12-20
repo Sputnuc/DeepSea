@@ -18,6 +18,7 @@ public class AmmoItem extends Item {
     public AmmoItem(String name, Color color, BulletType bullet) {
         super(name, color);
         this.bullet = bullet;
+        databaseCategory = "shells";
     }
 
     public AmmoItem(String name, Color color, BulletType bullet, int bulletCapacity){
@@ -28,6 +29,7 @@ public class AmmoItem extends Item {
     public AmmoItem(String name, BulletType bullet){
         super(name, Color.white);
         this.bullet = bullet;
+        databaseCategory = "shells";
     }
 
     public AmmoItem(String name, BulletType bullet, int bulletCapacity){

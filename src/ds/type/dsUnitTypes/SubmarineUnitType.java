@@ -33,6 +33,7 @@ public class SubmarineUnitType extends DSUnitType {
 
     public SubmarineUnitType(String name) {
         super(name);
+        lowAltitude = true;
         lightRadius = 0;
         lightOpacity = 0;
         fallEngineEffect = Fx.none;

@@ -285,7 +285,7 @@ public class BaseRecipe extends UnlockableContent {
                     time.left();
                 });
 
-                t.add(Strings.autoFixed(this.craftTime / 60, 3)+ Core.bundle.get("unit.seconds")).color(Pal.accent).pad(10f).left();
+                t.add(Core.bundle.format("ui.craftTime", Strings.autoFixed(this.craftTime / 60, 3))).color(Pal.accent).pad(10f).left();
 
                 t.table(out ->{
                     out.right();
@@ -314,6 +314,20 @@ public class BaseRecipe extends UnlockableContent {
     @Override
     public mindustry.ctype.ContentType getContentType(){
         return mindustry.ctype.ContentType.typeid_UNUSED;
+    }
+
+    public boolean canCraft(Building build, boolean ignoreLiquidFullness){
+        if(itemInput != null){
+            for (ItemStack i : itemInput) {
+                if (build.items.get(i.item) < i.amount) return false;
+            }
+        }
+        if(liquidInput != null){
+            for (LiquidStack l : liquidInput) {
+                if (build.liquids.get(l.liquid) < l.amount || ignoreLiquidFullness) return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -356,12 +370,12 @@ public class BaseRecipe extends UnlockableContent {
     public boolean shouldConsume(Building build){
         if(itemOutput != null) {
             for (ItemStack i : itemOutput) {
-                if (i.amount > build.block.itemCapacity) return false;
+                if (i.amount + build.items.get(i.item) > build.block.itemCapacity) return false;
             }
         }
         if(liquidOutput != null){
             for (LiquidStack l : liquidOutput) {
-                if (l.amount > build.block.liquidCapacity) return false;
+                if (l.amount + build.liquids.get(l.liquid) > build.block.liquidCapacity) return false;
             }
         }
         return true;

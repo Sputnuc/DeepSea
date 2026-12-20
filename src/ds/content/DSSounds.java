@@ -19,6 +19,7 @@ public class DSSounds {
             shootMortar,
             shootDeepSeaV1,
             shootDeepSeaShotgun,
+            loopMinigun,
             //Mech steps
             dsMechStep,
             //Mics sounds
@@ -37,6 +38,7 @@ public class DSSounds {
         shootMortar = loadSound("shootMortar");
         shootDeepSeaV1 = loadSound("shootDeepSeaV1");
         shootDeepSeaShotgun = loadSound("shootDeepSeaShotgun");
+        loopMinigun = loadSound("loopMinigun");
         dsMechStep = loadSound("mech-step");
         loopAngler = loadSound("loopAngler");
         loopAnglerAttack  = loadSound("loopAnglerAttack");

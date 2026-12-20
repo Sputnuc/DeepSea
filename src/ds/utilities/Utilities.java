@@ -82,4 +82,23 @@ public class Utilities {
         return tile != null && (tile.build != null || tile.solid());
     }
 
+    public static float calculateRange(float speed, float lifetime, float accelTime){
+        if(accelTime <= 0f) return lifetime * speed;
+        if(lifetime <= accelTime){
+            float lifetimeRatio = lifetime / accelTime;
+            return speed * accelTime / 3f * Mathf.pow(lifetimeRatio, 3f);
+        }
+        return speed * (lifetime - 2f * accelTime / 3f);
+    }
+
+    public static float calculateSpeed(float range, float lifetime, float accelTime){
+        if(lifetime <= 0f) throw new IllegalArgumentException("lifetime must be greater than zero");
+        if(accelTime <= 0f) return range / lifetime;
+        if(lifetime <= accelTime){
+            return range * 3f * accelTime * accelTime / (lifetime * lifetime * lifetime);
+        }
+        float effectiveLifetime = lifetime - 2f * accelTime / 3f;
+        return range / effectiveLifetime;
+    }
+
 }

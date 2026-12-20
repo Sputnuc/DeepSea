@@ -8,12 +8,14 @@ import arc.math.geom.Vec3;
 import arc.util.Tmp;
 import arc.util.noise.Simplex;
 import ds.content.blocks.PiEnv;
+import mindustry.Vars;
 import mindustry.content.Blocks;
 import mindustry.game.Rules;
 import mindustry.game.Schematics;
 import mindustry.maps.generators.PlanetGenerator;
 import mindustry.type.Sector;
 import mindustry.world.Block;
+import mindustry.world.Tile;
 import mindustry.world.TileGen;
 
 import static mindustry.Vars.world;
@@ -80,7 +82,15 @@ public class DSPlanetGenerator extends PlanetGenerator {
 
         });
 
-        Schematics.placeLaunchLoadout(width / 2, height / 2);
+        int coreX = width / 2, coreY = height / 2;
+        Schematics.placeLaunchLoadout(coreX, coreY);
+
+        Tile coreTile = world.tile(coreX, coreY);
+        Block defaultCore = Vars.state.rules.sector.planet.defaultCore;
+        if(coreTile.block() != defaultCore){
+            coreTile.setBlock(defaultCore, Vars.state.rules.defaultTeam, 0);
+            coreTile.build.items.add(Vars.universe.getLaunchResources());
+        }
     }
 
     float rawHeight(Vec3 position){

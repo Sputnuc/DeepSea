@@ -21,10 +21,10 @@ public class ContentLoader {
         DSGlobalProcessHandler.addProcesses(new UnitBarProcess("UnitBar process"));
         Warheads.load();
 
+        DSSounds.load();
         DSStatusEffects.load();
         DSAttributes.load();
         SchematicsLoader.load();
-        DSSounds.load();
         DSBullets.load();
         DSItemLoader.load();
 

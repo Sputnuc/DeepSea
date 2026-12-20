@@ -32,22 +32,23 @@ public class DSBullets {
     ;
 
     public static void load(){
-        smallApBullet = new BasicBulletType(8, 13){{
+        smallApBullet = new BasicBulletType(11, 17){{
             lifetime = 22;
             height = 12;
             width = 7.75f;
             hitEffect = despawnEffect = DSFx.dsBulletHit;
             hitColor = frontColor = DSPal.dsBulletFront;
             backColor = DSPal.dsBulletBack;
-            shootEffect = Fx.shootBigColor;
+            shootEffect = Fx.shootSmallColor;
             ammoMultiplier = 1;
             hitShake = 0.75f;
-            armorMultiplier = 0.85f;
+            armorMultiplier = 0.8f;
+            shieldDamageMultiplier = 0.15f;
         }};
-        smallExBullet = new BasicBulletType(7.04f, 9){{
-            splashDamage = 13;
+        smallExBullet = new BasicBulletType(8.7f, 13){{
+            splashDamage = 37;
             splashDamageRadius = 17;
-            lifetime = 25;
+            lifetime = 28;
             height = 14;
             width = 8f;
             hitEffect = new MultiEffect(DSFx.dsBulletHit, new ExplosionEffect(){{
@@ -61,33 +62,32 @@ public class DSBullets {
             despawnEffect = Fx.none;
             hitColor = frontColor = DSPal.dsBulletFront;
             backColor = DSPal.dsBulletBack;
-            shootEffect = Fx.shootBigColor;
-            trailEffect = DSFx.dsBulletTrail;
-            trailInterval = 1.25f;
+            shootEffect = Fx.shootSmallColor;
             ammoMultiplier = 1;
             reloadMultiplier = 0.85f;
             hitShake = 1.34f;
             armorMultiplier = 1.15f;
+            shieldDamageMultiplier = 0.15f;
         }};
-        smallSdBullet = new BasicBulletType(8, 19.5f){{
-            lifetime = 24;
+        smallSdBullet = new BasicBulletType(7, 28f){{
+            lifetime = 35;
             height = 13;
             width = 8.85f;
             hitEffect = despawnEffect = DSFx.dsBulletHit;
             hitColor = frontColor = Color.valueOf("ffcca8");
             backColor = Color.valueOf("e88f74");
-            shootEffect = Fx.shootBigColor;
+            shootEffect = Fx.shootSmallColor;
             ammoMultiplier = 1;
             hitShake = 1.75f;
             pierce = true;
             pierceCap = 2;
             pierceBuilding = true;
-            armorMultiplier = 0.45f;
+            armorMultiplier = 0.65f;
             rangeChange = 16;
             reloadMultiplier = 0.75f;
-            absorbable = false;
+            shieldDamageMultiplier = 0.25f;
         }};
-        smallBackshotBullet = new BasicBulletType(12.4f,15){{
+        smallBackshotBullet = new BasicBulletType(12.5f,15){{
             pierce = true;
             pierceCap = 2;
             lifetime = 11;
@@ -103,24 +103,22 @@ public class DSBullets {
             ammoMultiplier = 1;
             shootEffect = smokeEffect = Fx.none;
         }};
-        smallBackshosClusterBullet = new BasicBulletType(8,25){{
+        smallBackshosClusterBullet = new BasicBulletType(12,25){{
             shootPattern = new ShootPattern(){{
                 shots = 1;
             }};
             reloadMultiplier = 0.75f;
             pierce = true;
             pierceCap = 3;
-            lifetime = 8;
+            lifetime = 6;
             rangeChange = 5 * tilesize;
             trailLength = 6;
-            trailWidth = 3;
+            trailWidth = 2.3f;
             width = 15;
             height = 18;
             frontColor = hitColor = Color.valueOf("ffc7bf");
             backColor = trailColor = Color.valueOf("d98e84");
             hitEffect = despawnEffect = Fx.hitBulletColor;
-            trailInterval = 2;
-            trailEffect = DSFx.dsBulletSparkTrail;
             ammoMultiplier = 1;
             fragVelocityMin = 0.9f;
             fragVelocityMax = 1;

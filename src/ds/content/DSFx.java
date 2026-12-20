@@ -144,19 +144,13 @@ public class DSFx {
     dsShootBigMech = new Effect(18, e->{
         color(e.color, Color.valueOf("ffffff"), e.color, e.fin());
         for(int sign : Mathf.signs){
-            Drawf.tri(e.x, e.y, 6 * e.fout(Interp.pow5In), 5 + 8 * e.fin(Interp.slope), e.rotation + 90 * sign);
+            Drawf.tri(e.x, e.y, 2 + 6 * e.fout(Interp.pow5In), 5 + 8 * e.fin(Interp.slope), e.rotation + 90 * sign);
         }
         Drawf.tri(e.x, e.y, 6 * e.fout() + 2 * e.fin(Interp.slope), 14 * e.fin(Interp.pow5Out), e.rotation);
         Drawf.tri(e.x, e.y, 6 * e.fout() + 2 * e.fin(Interp.slope), 3 * e.fout(Interp.pow5Out), e.rotation + 180);
 
-        float foffset = 4 + 14 * e.fin(Interp.circleOut);
-        float eX = Mathf.cosDeg(e.rotation)* foffset;
-        float eY = Mathf.sinDeg(e.rotation) * foffset;
-        drawElipse(e.x, e.y, e.rotation, 1.15f * e.fin()+ 0.4f, 1 + 9 * e.fin(Interp.circleOut), 3, 9, 2f * e.fout(Interp.circleOut));
-        drawElipse(e.x, e.y, e.rotation, 1.15f * e.fin()+ 0.4f, 1 + 9 * e.fin(Interp.circleOut), 3f, 9 - 2 * e.fout(Interp.circleOut), 2f * e.fout(Interp.circleOut));
-        stroke(1.8f * e.fout(Interp.circleOut));
-        Lines.ellipse(e.x + eX, e.y + eY, 0.75f * e.fin()+ 0.35f, 2.1f, 8, e.rotation);
-        Lines.ellipse(e.x + eX, e.y + eY, 0.75f * e.fin()+ 0.35f, 2.1f, 8 - 1.7f * e.fout(Interp.circleOut), e.rotation);
+        drawElipse(e.x, e.y, e.rotation, 0.8f * e.fin()+ 0.2f, 1 + 9 * e.fin(Interp.circleOut), 3, 9, 2f * e.fout(Interp.circleOut));
+        drawElipse(e.x, e.y, e.rotation, 0.8f * e.fin()+ 0.2f, 1 + 9 * e.fin(Interp.circleOut), 3f, 9 - 2 * e.fout(Interp.circleOut), 2f * e.fout(Interp.circleOut));
     }),
     dsBulletTrail = new Effect(12, e ->{
         color(e.color);
@@ -335,29 +329,29 @@ public class DSFx {
 
     public static Casing
         baseSmallCasing = new Casing(45, c ->{
-        Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray) , c.fin(Interp.pow2In));
-        Draw.alpha(0.25f + c.fout(Interp.pow5Out) * 0.75f);
-        Fill.rect(c.x, c.y, 1.5f + c.fout(Interp.pow2In), 3 + 1 * c.fout(Interp.pow2In) , c.rotation);
-    }){{
-        drag = 0.135f;
-        angularVelocity = -5;
-        rotationRnd = 6;
-        scalingFromLife = true;
-        effectInterp = Interp.linear;
-        scalingFactor = 5;
-        updateEffectInterval = 2;
-        updateEffectChance = 0.85f;
-        updateEffect = new ParticleEffect(){{
-            particles = 2;
-            sizeFrom = 0;
-            sizeTo = 0.7f;
-            length = 4;
-            lifetime = 30;
-            colorInterp = Interp.pow5In;
-            colorFrom = Color.valueOf("ffffff").a(0.75f);
-            colorTo = Color.valueOf("ffffff").a(0);
-            lightOpacity = 0;
-            lightScl = 0;
+            Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray) , c.fin(Interp.pow2In));
+            Draw.alpha(0.25f + c.fout(Interp.pow5Out) * 0.75f);
+            Fill.rect(c.x, c.y, 1.5f + c.fout(Interp.pow2In), 3 + 1 * c.fout(Interp.pow2In) , c.rotation);
+        }){{
+            drag = 0.135f;
+            angularVelocity = -5;
+            rotationRnd = 6;
+            scalingFromLife = true;
+            effectInterp = Interp.linear;
+            scalingFactor = 5;
+            updateEffectInterval = 2;
+            updateEffectChance = 0.85f;
+            updateEffect = new ParticleEffect(){{
+                particles = 2;
+                sizeFrom = 0;
+                sizeTo = 0.7f;
+                length = 4;
+                lifetime = 30;
+                colorInterp = Interp.pow5In;
+                colorFrom = Color.valueOf("ffffff").a(0.75f);
+                colorTo = Color.valueOf("ffffff").a(0);
+                lightOpacity = 0;
+                lightScl = 0;
         }};
     }};
 

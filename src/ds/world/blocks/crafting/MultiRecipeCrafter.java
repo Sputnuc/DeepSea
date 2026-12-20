@@ -305,7 +305,7 @@ public class MultiRecipeCrafter extends Block {
         @Override
         public void updateTile(){
             BaseRecipe recipe = getCurRecipe();
-            if(recipe != null){
+            if(recipe != null && recipe.recipeIsValid() && recipe.shouldConsume(this)) {
                 if(efficiency > 0){
                     progress += getProgressIncrease(recipe.craftTime);
                     warmup = Mathf.approachDelta(warmup, warmupTarget(), warmupSpeed);
@@ -327,8 +327,10 @@ public class MultiRecipeCrafter extends Block {
                 dumpOutputs(recipe);
             }
             if (items != null) {
-                if (timer(timerDump, dumpTime / timeScale)) {
-                    dump();
+                if (timer(timerDump, dumpTime / timeScale) && recipe != null) {
+                    for(ItemStack s : recipe.itemOutput){
+                        dump(s.item);
+                    }
                 }
             }
         }
@@ -336,11 +338,10 @@ public class MultiRecipeCrafter extends Block {
         //Craft itself
         public void craft() {
             BaseRecipe recipe = getCurRecipe();
+            if(recipe == null || !recipe.recipeIsValid() || !recipe.shouldConsume(this)) return;
             consume();
 
-            if (recipe != null) {
                 recipe.craft(this);
-            }
 
             if (wasVisible) {
                 craftEffect.at(x, y);
@@ -517,78 +518,60 @@ public class MultiRecipeCrafter extends Block {
 
         @Override
         public void displayBars(Table table) {
-            Table bars = new Table();
-            BaseRecipe[] displayedRecipe = {getCurRecipe()};
+            int[] shown = {Integer.MIN_VALUE};
 
-            table.add(bars).growX().row();
-            rebuildBars(bars, displayedRecipe[0]);
-            bars.update(() -> {
-                BaseRecipe recipe = getCurRecipe();
-                if(displayedRecipe[0] != recipe){
-                    displayedRecipe[0] = recipe;
-                    rebuildBars(bars, recipe);
+            table.update(() -> {
+                if (shown[0] != recipeIDX) {
+                    shown[0] = recipeIDX;
+                    rebuildBars(table);
                 }
             });
+
+            shown[0] = recipeIDX;
+            rebuildBars(table);
         }
 
-        private void rebuildBars(Table table, BaseRecipe recipe) {
+        private void rebuildBars(Table table) {
+            // clearChildren, а не clear(): clear() ещё и снимает actions,
+            // то есть убьёт сам update() выше
             table.clearChildren();
-            Func<Building, Bar> liquidBarPosition = barMap.get("liquid");
-            boolean liquidBarsAdded = false;
 
-            for(Func<Building, Bar> bar : block.listBars()){
-                if(bar == liquidBarPosition){
-                    if(recipe != null && recipe.hasLiquids()){
-                        addRecipeLiquidBars(table, recipe);
-                        liquidBarsAdded = true;
+            BaseRecipe recipe = getCurRecipe();
+            if (recipe == null) return;
+
+            var liquidBarPos = barMap.get("liquid");
+            boolean liquidAdded = false;
+
+            for (Func<Building, Bar> bar : block.listBars()) {
+                if (recipe.hasLiquids() && !liquidAdded && bar == liquidBarPos) {
+                    Seq<Liquid> shown = new Seq<>();
+                    if (recipe.liquidInput != null)
+                        for (LiquidStack l : recipe.liquidInput)
+                            if (!shown.contains(l.liquid)) shown.add(l.liquid);
+                    if (recipe.liquidOutput != null)
+                        for (LiquidStack l : recipe.liquidOutput)
+                            if (!shown.contains(l.liquid)) shown.add(l.liquid);
+
+                    for (Liquid liquid : shown) {
+                        table.add(new Bar(
+                                () -> liquid.localizedName,
+                                liquid::barColor,
+                                () -> liquids.get(liquid) / liquidCapacity
+                        )).growX();
+                        table.row();
                     }
+                    liquidAdded = true;
                     continue;
                 }
 
                 Bar result = bar.get(this);
-                if(result != null){
+                if (result != null) {
                     table.add(result).growX();
                     table.row();
-                    table.row();
-                }
-            }
-
-            if(!liquidBarsAdded && recipe != null && recipe.hasLiquids()){
-                addRecipeLiquidBars(table, recipe);
-            }
-        }
-
-        private void addRecipeLiquidBars(Table table, BaseRecipe recipe) {
-            Seq<Liquid> shownLiquids = new Seq<>();
-            if(recipe.liquidInput != null){
-                for(LiquidStack stack : recipe.liquidInput){
-                    if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)){
-                        shownLiquids.add(stack.liquid);
-                        addLiquidBar(table, stack.liquid);
-                    }
-                }
-            }
-            if(recipe.liquidOutput != null){
-                for(LiquidStack stack : recipe.liquidOutput){
-                    if(stack != null && stack.liquid != null && !shownLiquids.contains(stack.liquid)){
-                        shownLiquids.add(stack.liquid);
-                        addLiquidBar(table, stack.liquid);
-                    }
                 }
             }
         }
 
-        private void addLiquidBar(Table table, Liquid liquid) {
-            Bar liquidBar = new Bar(
-                    () -> liquid.localizedName,
-                    liquid::barColor,
-                    () -> block.liquidCapacity > 0f ? Mathf.clamp(liquids.get(liquid) / block.liquidCapacity) : 0f
-            );
-
-            table.add(liquidBar).growX();
-            table.row();
-            table.row();
-        }
         //Interface functions...
         private void addRecipeResources(Table table, BaseRecipe recipe){
             table.table(inp -> {

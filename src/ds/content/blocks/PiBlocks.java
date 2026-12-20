@@ -2,13 +2,17 @@ package ds.content.blocks;
 
 
 import arc.graphics.Color;
+import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.Fill;
 import arc.math.Interp;
 import arc.struct.Seq;
+import arc.util.Tmp;
 import ds.content.DSFx;
 import ds.content.DSSounds;
 import ds.content.DSStatusEffects;
 import ds.content.items.PiItems;
 import ds.content.units.DSUnits;
+import ds.type.Casing;
 import ds.type.dsUnitTypes.TorpedoUnitType;
 import ds.type.entities.bullets.EmptyBulletType;
 import ds.world.blocks.crafting.*;
@@ -81,7 +85,7 @@ public class PiBlocks {
             //Cores
             coreInfluence, coreEnforcement, coreEminence,
             //Turrets
-            cutoff, irritation, altitude, hydroid, execution, termination,
+            cutoff, irritation, altitude, tornado, hydroid, execution, termination,
             //Defends
             aluminiumWall, aluminiumWallLarge, steelWall, steelWallLarge,
             //Payload
@@ -139,13 +143,14 @@ public class PiBlocks {
                 );
             }};
             shootY = 3.75f;
-            shootType = new HarpoonBulletType(18.85f, 30){{
+            shootType = new HarpoonBulletType(22.3f, 30){{
                 knockback = 2.3f;
                 status = DSStatusEffects.waterLeak;
                 statusDuration = 180;
                 buildingDamageMultiplier = 0.3f;
                 lifetime = 45;
                 pierceDrag = 0.25f;
+                pierceAccelFactor = 0.06f;
                 smokeEffect = DSFx.dsInclinedWave;
                 shootEffect = Fx.shootBig;
                 layer = Layer.bullet - 3;
@@ -187,11 +192,6 @@ public class PiBlocks {
             drawer = new DrawTurret("ds-turret-"){{
                 parts.add(
                     new RegionPart("-barrel"){{
-                        progress = PartProgress.recoil.curve(Interp.pow5In);
-                        moveY = -4;
-                        under = true;
-                    }},
-                    new RegionPart("-bolt"){{
                         progress = PartProgress.recoil.curve(Interp.pow5In);
                         moveY = -4;
                         under = true;
@@ -249,10 +249,9 @@ public class PiBlocks {
             lifeRnd = 0.1f;
             targetAir = false;
         }};
-
         execution = new AccelItemShellTurret("execution"){{
             lightCone = 45;
-            requirements(Category.turret, with(aluminium, 125, silver, 35, graphite, 50, manganese, 35));
+            requirements(Category.turret, with(aluminium, 125, silver, 35, graphite, 50, steel, 35));
             size = 3;
             outlineColor = DSPal.dsTurretOutline;
             scaledHealth = 100;
@@ -314,6 +313,61 @@ public class PiBlocks {
             casing = DSFx.baseSmallCasing;
             velocityRnd = 0.19f;
             ammo(aaApAmmo, aaUfAmmo, aaSdAmmo);
+        }};
+
+        tornado = new MinigunTurret("tornado"){{
+            outlineColor = DSPal.dsTurretOutline;
+            requirements(Category.turret, with(aluminium, 175, silver, 95, steel, 50, molybdenum, 35));
+            scaledHealth = 110;
+            size = 3;
+            rps = 50;
+            inaccuracy = 3;
+            shake = 0.85f;
+            windUpSpeed = 0.15f;
+            windDownSpeed = 0.065f;
+            barrelDepth = 0.25f;
+            minFireSpeed = 0.85f;
+            barrels = 6;
+            shootSound = DSSounds.shootDeepSeaV1;
+            shootSoundVolume = 0.15f;
+            spinLoopSound = DSSounds.loopMinigun;
+            recoil = 0.8f;
+            ammo(smallApAmmo, smallExAmmo, smallSdAmmo);
+            range = smallApAmmo.bullet.speed * smallApAmmo.bullet.lifetime;
+            targetInterval = 0.1f;
+            newTargetInterval = 0.1f;
+            casing = new Casing(35, c ->{
+                Draw.color(Pal.lightOrange, Color.lightGray, Tmp.c1.set(Pal.lightishGray) , c.fin(Interp.pow2In));
+                Draw.alpha(0.25f + c.fout(Interp.pow5Out) * 0.75f);
+                Fill.rect(c.x, c.y, 0.85f + c.fout(Interp.pow2In), 2 + 1 * c.fout(Interp.pow2In) , c.rotation);
+            }){
+                {
+                    drag = 0.175f;
+                    angularVelocity = -5;
+                    rotationRnd = 6;
+                    scalingFromLife = true;
+                    effectInterp = Interp.linear;
+                    scalingFactor = 5;
+                    updateEffectInterval = 2.2f;
+                    updateEffectChance = 0.8f;
+                    updateEffect = new ParticleEffect() {{
+                        particles = 2;
+                        sizeFrom = 0;
+                        sizeTo = 0.7f;
+                        length = 4;
+                        lifetime = 30;
+                        colorInterp = Interp.pow5In;
+                        colorFrom = Color.valueOf("ffffff").a(0.75f);
+                        colorTo = Color.valueOf("ffffff").a(0);
+                        lightOpacity = 0;
+                        lightScl = 0;
+                    }};
+                }
+            };
+            ejectX = 18/4f;
+            ejectY = -28/4f;
+            ejectRotation = -90;
+            consumePower(10);
         }};
 
         hydroid = new DSItemTurret("hydroid"){{
@@ -736,7 +790,7 @@ public class PiBlocks {
             displayEfficiency = false;
             attribute = geyser;
             size = 3;
-            powerProduction = 2f / 9f;
+            powerProduction = 2.5f / 9f;
             outputLiquid = new LiquidStack(hydrogenSulfide, 3f/60f/9f);
             liquidCapacity = 30;
             hasLiquids = true;
@@ -789,15 +843,15 @@ public class PiBlocks {
             requirements(Category.crafting, with(aluminium, 75, silver, 50));
             size = 2;
             addRecipes(
-                    new BaseRecipe(ItemStack.with(sulfur, 8, aluminium, 5, silver, 3), ItemStack.with(smallApAmmo, 1), 120, 0.25f),
-                    new BaseRecipe(ItemStack.with(sulfur, 12, aluminium, 4, silver, 4), ItemStack.with(smallExAmmo, 1), 120, 0.25f),
-                    new BaseRecipe(ItemStack.with(sulfur, 9, aluminium, 4, steel, 5), ItemStack.with(smallSdAmmo, 1), 150, 0.25f),
-                    new BaseRecipe(ItemStack.with(sulfur, 8, aluminium, 10, silver, 8), ItemStack.with(smallBackshotAmmo, 1), 120, 0.25f),
-                    new BaseRecipe(ItemStack.with(sulfur, 8, aluminium, 9, steel, 7), ItemStack.with(smallClusterAmmo, 1), 150, 0.25f),
-                    new BaseRecipe(ItemStack.with(sulfur, 11, aluminium, 12, silver, 10, graphite, 14), ItemStack.with(mediumMortarHeAmmo, 2), 320, 0.5f),
-                    new BaseRecipe(ItemStack.with(sulfur, 12, potassium, 4, aluminium, 8, silver, 10, steel, 10), ItemStack.with(mediumMortarClaserAmmo, 1), 200, 0.5f)
+                    new BaseRecipe(ItemStack.with(sulfur, 3, aluminium, 2), ItemStack.with(smallBackshotAmmo, 1), 60, 0.25f),
+                    new BaseRecipe(ItemStack.with(sulfur, 4, aluminium, 2, steel, 3), ItemStack.with(smallClusterAmmo, 1), 60, 0.25f),
+                    new BaseRecipe(ItemStack.with(sulfur, 2, silver, 3), ItemStack.with(smallApAmmo, 1), 60, 0.25f),
+                    new BaseRecipe(ItemStack.with(sulfur, 3, aluminium, 4, potassium, 4), ItemStack.with(smallExAmmo, 1), 60, 0.25f),
+                    new BaseRecipe(ItemStack.with(sulfur, 3, steel, 5), ItemStack.with(smallSdAmmo, 1), 90, 0.25f),
+                    new BaseRecipe(ItemStack.with(sulfur, 5, silver, 8, graphite, 10), ItemStack.with(mediumMortarHeAmmo, 1), 240, 0.5f),
+                    new BaseRecipe(ItemStack.with(sulfur, 5, potassium, 4, aluminium, 8, silver, 10, steel, 10), ItemStack.with(mediumMortarClaserAmmo, 1), 270, 0.5f)
             );
-            itemCapacity = 30;
+            itemCapacity = 24;
         }};
         hydrogenSulfideCollector = new AttributeCrafter("hydrogen-sulfide-collector"){{
             requirements(Category.production, with(aluminium, 65, silver, 25, graphite, 10));
@@ -806,7 +860,7 @@ public class PiBlocks {
             boostScale = 1f/9f;
             minEfficiency = 9f - 0.0001f;
             baseEfficiency = 0;
-            outputLiquid = new LiquidStack(hydrogenSulfide, 0.1f);
+            outputLiquid = new LiquidStack(hydrogenSulfide, 0.15f);
             size = 3;
             consumePower(0.5f);
             drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(hydrogenSulfide), new DrawBlurSpin("-rotator", 12), new DrawDefault());
@@ -817,7 +871,7 @@ public class PiBlocks {
             size = 3;
             consumeLiquid(hydrogenSulfide, 12/60f);
             consumePower(1);
-            craftTime = 20;
+            craftTime = 15;
             outputItem = new ItemStack(sulfur, 1);
             outputLiquid = new LiquidStack(hydrogen, 9/60f);
             drawer = new DrawMulti(new DrawRegion("-bottom"), new DrawLiquidTile(hydrogenSulfide), new DrawLiquidTile(hydrogen),new DrawDefault());
@@ -970,11 +1024,10 @@ public class PiBlocks {
             requirements(Category.units, with(aluminium, 95, silver, 75, manganese, 55));
             size = 3;
             consumePower(2.5f);
-            consumeLiquid(oxygen, 0.2f);
             plans = Seq.with(
-                    new UnitPlan(DSUnits.condition, 60f * 25, with(silver, 30, graphite, 15)),
-                    new UnitPlan(DSUnits.note, 60f * 40, with(silver, 55, graphite, 30, manganese, 45)),
-                    new UnitPlan(DSUnits.complicity, 60f * 25, with(aluminium, 25, manganese, 20))
+                    new UnitPlan(DSUnits.condition, 60f * 25, with(aluminium, 20, silver, 15)),
+                    new UnitPlan(DSUnits.note, 60f * 40, with(aluminium, 55, silver, 40, graphite, 45)),
+                    new UnitPlan(DSUnits.complicity, 60f * 25, with(silver, 25, manganese, 20))
             );
         }};
         deepUnitReconstructor = new Reconstructor("deep-unit-reconstructor"){{
