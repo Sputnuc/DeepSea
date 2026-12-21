@@ -330,7 +330,10 @@ public class PiBlocks {
             barrels = 6;
             shootSound = DSSounds.shootDeepSeaV1;
             shootSoundVolume = 0.15f;
+            soundPitchMin = 1.7f;
+            soundPitchMax = 1.85f;
             spinLoopSound = DSSounds.loopMinigun;
+            soundPitchTo = 4f;
             recoil = 0.8f;
             ammo(smallApAmmo, smallExAmmo, smallSdAmmo);
             range = smallApAmmo.bullet.speed * smallApAmmo.bullet.lifetime;

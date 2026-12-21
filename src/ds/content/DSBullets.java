@@ -42,7 +42,7 @@ public class DSBullets {
             shootEffect = Fx.shootSmallColor;
             ammoMultiplier = 1;
             hitShake = 0.75f;
-            armorMultiplier = 0.8f;
+            armorMultiplier = 0.9f;
             shieldDamageMultiplier = 0.15f;
         }};
         smallExBullet = new BasicBulletType(8.7f, 13){{
@@ -66,10 +66,10 @@ public class DSBullets {
             ammoMultiplier = 1;
             reloadMultiplier = 0.85f;
             hitShake = 1.34f;
-            armorMultiplier = 1.15f;
+            armorMultiplier = 1.05f;
             shieldDamageMultiplier = 0.15f;
         }};
-        smallSdBullet = new BasicBulletType(7, 28f){{
+        smallSdBullet = new BasicBulletType(7, 24f){{
             lifetime = 35;
             height = 13;
             width = 8.85f;
@@ -82,8 +82,7 @@ public class DSBullets {
             pierce = true;
             pierceCap = 2;
             pierceBuilding = true;
-            armorMultiplier = 0.65f;
-            rangeChange = 16;
+            armorMultiplier = 0.85f;
             reloadMultiplier = 0.75f;
             shieldDamageMultiplier = 0.25f;
         }};
@@ -158,9 +157,9 @@ public class DSBullets {
             hitEffect = Fx.hitBulletColor;
             despawnEffect = Fx.hitBulletColor;
             collidesGround = false;
+            armorMultiplier = 0.75f;
         }};
         aaUfBullet = new BasicBulletType(24,31){{
-            armorMultiplier = 1.15f;
             pierce = true;
             pierceCap = 2;
             lifetime = 12;
@@ -180,6 +179,7 @@ public class DSBullets {
             hitEffect = Fx.hitBulletColor;
             despawnEffect = Fx.hitBulletColor;
             collidesGround = false;
+            armorMultiplier = 0.85f;
         }};
         aaSdBullet = new BasicBulletType(10,38){{
             lifetime = 24;
@@ -200,6 +200,7 @@ public class DSBullets {
             status = DSStatusEffects.waterLeak;
             statusDuration = 60;
             collidesGround = false;
+            armorMultiplier = 0.65f;
         }};
         mediumMortarHe = new AdvArtilleryBulletType(3f, 40, "missile-large"){{
             shieldDamageMultiplier = 0.45f;

@@ -37,6 +37,7 @@ public class MinigunTurret extends ShellItemTurret {
     public float spinLoopSoundVolume = 1.7f;
     public float soundPitchFrom = 0.8f, soundPitchTo = 1.25f;
     public String basePrefix = "ds-turret-";
+    public Color barrelShadingColor = Color.valueOf("1d1d37");
 
     @Override
     public void setStats(){
@@ -97,7 +98,9 @@ public class MinigunTurret extends ShellItemTurret {
                         drawOutline(barrel, bx, by, rot, block.outlineColor, 1f);
 
                         Draw.z(Layer.turret - 0.005f - depth / 1000f);
+                        Draw.mixcol(barrelShadingColor, depth);
                         Draw.rect(barrel, bx, by, rot);
+                        Draw.mixcol();
                     }
 // сглаженный ствол
                     if(smooth > 0.001f){
